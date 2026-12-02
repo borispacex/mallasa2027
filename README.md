@@ -1,6 +1,8 @@
 # Invitación digital · Preste Virgen de Candelaria 2027
 
 Invitación web para celular y computadora, solo frontend.
+**Enlace publicado:** https://borispacex.github.io/mallasa2027/
+
 **Stack:** Vite + React 19 + TypeScript + Tailwind CSS 4. Sin backend ni base de datos.
 
 ## Empezar
@@ -45,11 +47,24 @@ Genera `enlaces.csv` (ábrelo en Excel) con el enlace, el mensaje y un link de W
 para enviar a cada invitado.
 
 ## Publicar
+La invitación se publica en GitHub Pages: https://borispacex.github.io/mallasa2027/
+
+Cada `git push` a `main` ejecuta `.github/workflows/deploy.yml`, que valida, compila y publica.
+En un pull request solo valida y compila.
+
+Activar Pages **una sola vez** (o en GitHub: Settings → Pages → Source → GitHub Actions):
 ```bash
-npm run build      # valida y genera dist/
+gh api -X POST repos/borispacex/mallasa2027/pages -f build_type=workflow
 ```
-Sube el contenido de `dist/` a Netlify, Vercel, GitHub Pages o tu hosting (puede ir en una
-subcarpeta). Antes del build, pon la dirección real en `urlBase`.
+
+Seguir el despliegue:
+```bash
+gh run watch
+```
+
+Enlace de prueba con invitado: https://borispacex.github.io/mallasa2027/?n=Familia%20Quispe&c=4
+
+Para publicar en otro hosting: cambia `urlBase`, ejecuta `npm run build` y sube `dist/`.
 
 ## Con Claude Code en VS Code
 El proyecto trae `CLAUDE.md` y dos skills en `.claude/skills/`. Por ejemplo:

@@ -1,6 +1,8 @@
 node_modules
 dist
 enlaces*.csv
+invitados.csv
+tmp/
 *.log
 .DS_Store
 *.tsbuildinfo
