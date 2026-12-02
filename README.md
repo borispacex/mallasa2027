@@ -32,7 +32,8 @@ Prueba un enlace personalizado: `http://localhost:5173/?n=Familia%20Quispe&c=4`
 ## Personalizar
 1. Edita **`src/data/evento.json`**. Todo lo que está entre `[corchetes]` es pendiente.
 2. Reemplaza las imágenes en `public/img/` (las actuales son recortes de la invitación de 2018,
-   solo de prueba) y `public/og.jpg` (1200x630, vista previa en WhatsApp).
+   solo de prueba) y `public/og-v2.jpg` (1200x630, vista previa en WhatsApp; si la cambias, usa otro nombre
+   y actualiza `og.imagen`, porque WhatsApp guarda la imagen anterior).
 3. Pon la canción en `public/musica.mp3`.
 4. Cambia el tema en `"tema"`: `preste-candelaria`, `preste-dorado` o `floral-terracota`
    (en `src/themes/index.ts`).
@@ -45,6 +46,43 @@ npm run enlaces -- invitados.csv
 ```
 Genera `enlaces.csv` (ábrelo en Excel) con el enlace, el mensaje y un link de WhatsApp listo
 para enviar a cada invitado.
+
+## Vista previa en WhatsApp y envío
+Al pegar el enlace en WhatsApp aparece una tarjeta con imagen, título y descripción
+(se llama **vista previa del enlace** u *Open Graph*).
+
+| Qué se ve | Dónde se cambia |
+|---|---|
+| Imagen (1200x630) | `public/og-v2.jpg` y `og.imagen` en `src/data/evento.json` |
+| Título | `og.titulo` |
+| Descripción | `og.descripcion` |
+
+Cómo se envía:
+- **Genérica** (grupos, estados): https://borispacex.github.io/mallasa2027/ muestra "Señor(a): Familia y amigos".
+- **Personal**: https://borispacex.github.io/mallasa2027/?n=Familia%20Quispe&c=4 muestra el nombre y los lugares reservados.
+- **Muchos invitados**: `npm run enlaces -- invitados.csv` genera `enlaces.csv`; abre el link
+  de WhatsApp de cada fila, elige el contacto y envía.
+
+La vista previa es la misma para todos los enlaces; el nombre solo aparece al abrir la invitación.
+WhatsApp guarda la imagen anterior: al cambiarla, usa un nombre nuevo (`og-v3.jpg`).
+
+Pendiente por mejorar:
+- [ ] Imagen definitiva con foto de la Virgen autorizada (la actual es un recorte de 2018).
+- [ ] Revisar cómo se ve en un celular real (tarjeta grande y miniatura).
+- [ ] Ajustar título, descripción y mensaje de envío (`scripts/generar-enlaces.ts`).
+
+## Fotos de Mallasa
+Sección `mallasa` (`sobreLocalidad` en `evento.json`). Fotos de Wikimedia Commons, reducidas a 1280 px.
+La licencia obliga a mostrar autor y licencia; no quitar el crédito.
+
+| Archivo en `public/img/` | Autor | Licencia |
+|---|---|---|
+| [`mallasa-3.jpg`](https://commons.wikimedia.org/wiki/File:La_Paz_-_Mallasa_-_panoramio.jpg) | Pavel Špindler | CC BY 3.0 |
+| [`mallasa-1.jpg`](https://commons.wikimedia.org/wiki/File:Mallasa.jpg) | Nkforv | CC BY-SA 4.0 |
+| [`mallasa-2.jpg`](https://commons.wikimedia.org/wiki/File:View_from_Mallasa.jpg) | Nkforv | CC BY-SA 4.0 |
+
+Pendiente: foto de la Iglesia Virgen de Candelaria. Guardarla como `public/img/iglesia.jpg` y agregar
+`"imagen": "img/iglesia.jpg"` al lugar `iglesia` en `evento.json`.
 
 ## Publicar
 La invitación se publica en GitHub Pages: https://borispacex.github.io/mallasa2027/

@@ -10,6 +10,9 @@ function TarjetaLugar({ lugar }: { lugar: Lugar }) {
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-3xl bg-white text-tinta shadow-2xl">
       <div className="h-2 bg-gradient-to-r from-rojo via-oro to-verde" />
+      {lugar.imagen && (
+        <img src={lugar.imagen} alt={lugar.nombre} loading="lazy" className="aspect-video w-full object-cover" />
+      )}
       <div className="flex flex-1 flex-col p-6">
         <p className="text-sm font-bold tracking-widest text-rojo uppercase">{lugar.titulo}</p>
         <h3 className="mt-1 font-titulo text-2xl">{lugar.nombre}</h3>

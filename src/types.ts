@@ -5,6 +5,7 @@ export type SeccionId =
   | 'oracion'
   | 'cronograma'
   | 'lugares'
+  | 'mallasa'
   | 'artistas'
   | 'recomendaciones'
   | 'galeria'
@@ -39,6 +40,8 @@ export interface Lugar {
   hora?: string
   /** Enlace de Google Maps. Si falta, se arma una búsqueda con la dirección. */
   maps?: string
+  /** Foto del lugar, ej. "img/iglesia.jpg" */
+  imagen?: string | null
 }
 
 export interface Artista {
@@ -83,6 +86,11 @@ export interface Evento {
   oracion?: { titulo: string; parrafos: string[] }
   cronograma: DiaCronograma[]
   lugares: Lugar[]
+  sobreLocalidad?: {
+    titulo: string
+    texto?: string
+    fotos: { src: string; pie: string; credito: string; fuente: string }[]
+  }
   artistas?: { titulo: string; lista: Artista[] }
   recomendaciones?: { titulo: string; items: string[] }
   galeria?: { titulo: string; fotos: { src: string; pie?: string }[] }

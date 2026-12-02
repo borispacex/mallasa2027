@@ -12,6 +12,7 @@ import { CuentaRegresiva } from './components/CuentaRegresiva'
 import { Agradecimiento, Cierre, Invitacion, Oracion, Recomendaciones } from './components/Textos'
 import { Cronograma } from './components/Cronograma'
 import { Lugares } from './components/Lugares'
+import { Localidad } from './components/Localidad'
 import { Artistas } from './components/Artistas'
 import { Galeria } from './components/Galeria'
 import { Confirmacion } from './components/Confirmacion'
@@ -47,6 +48,7 @@ export default function App() {
     oracion: <Oracion evento={evento} />,
     cronograma: <Cronograma evento={evento} />,
     lugares: <Lugares evento={evento} />,
+    mallasa: <Localidad evento={evento} />,
     artistas: <Artistas evento={evento} />,
     recomendaciones: <Recomendaciones evento={evento} />,
     galeria: <Galeria evento={evento} />,

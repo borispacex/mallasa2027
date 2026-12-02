@@ -97,6 +97,30 @@
       "hora": "15:00"
     }
   ],
+  "sobreLocalidad": {
+    "titulo": "Mallasa, La Paz",
+    "texto": "Nuestra fiesta se celebra en Mallasa, La Paz, Bolivia.",
+    "fotos": [
+      {
+        "src": "img/mallasa-3.jpg",
+        "pie": "Calles de Mallasa",
+        "credito": "Pavel Špindler · CC BY 3.0",
+        "fuente": "https://commons.wikimedia.org/wiki/File:La_Paz_-_Mallasa_-_panoramio.jpg"
+      },
+      {
+        "src": "img/mallasa-1.jpg",
+        "pie": "Valle y cerros",
+        "credito": "Nkforv · CC BY-SA 4.0",
+        "fuente": "https://commons.wikimedia.org/wiki/File:Mallasa.jpg"
+      },
+      {
+        "src": "img/mallasa-2.jpg",
+        "pie": "Vista desde Mallasa",
+        "credito": "Nkforv · CC BY-SA 4.0",
+        "fuente": "https://commons.wikimedia.org/wiki/File:View_from_Mallasa.jpg"
+      }
+    ]
+  },
   "artistas": {
     "titulo": "Estaremos amenizados con los mejores artistas del momento",
     "lista": [
@@ -155,7 +179,7 @@
   "og": {
     "titulo": "Preste Virgen de Candelaria 2027 · Mallasa",
     "descripcion": "Con fe y devoción, los Prestes 2027 tienen el honor de invitarle a la Gran Fiesta en honor a la Virgen de Candelaria.",
-    "imagen": "og.jpg",
+    "imagen": "og-v2.jpg",
     "colorTema": "#0e2c70"
   },
   "secciones": [
@@ -165,6 +189,7 @@
     "oracion",
     "cronograma",
     "lugares",
+    "mallasa",
     "artistas",
     "recomendaciones",
     "galeria",
