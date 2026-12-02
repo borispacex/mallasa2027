@@ -1,0 +1,106 @@
+export type SeccionId =
+  | 'portada'
+  | 'cuenta'
+  | 'invitacion'
+  | 'oracion'
+  | 'cronograma'
+  | 'lugares'
+  | 'artistas'
+  | 'recomendaciones'
+  | 'galeria'
+  | 'confirmacion'
+  | 'calendario'
+  | 'agradecimiento'
+  | 'auspiciadores'
+  | 'cierre'
+
+export interface Actividad {
+  /** Formato 24 h: "07:00", "14:30" */
+  hora: string
+  actividad: string
+  /** id de un lugar de `lugares` o texto libre */
+  lugar?: string
+}
+
+export interface DiaCronograma {
+  /** Fecha ISO "2027-02-01". El día de la semana se calcula solo. */
+  dia: string
+  titulo?: string
+  actividades: Actividad[]
+}
+
+export interface Lugar {
+  id: string
+  titulo: string
+  nombre: string
+  direccion: string
+  /** Fecha ISO del día (opcional) */
+  dia?: string
+  hora?: string
+  /** Enlace de Google Maps. Si falta, se arma una búsqueda con la dirección. */
+  maps?: string
+}
+
+export interface Artista {
+  nombre: string
+  tipo?: string
+  dia?: string
+  imagen?: string | null
+}
+
+export interface Auspiciador {
+  nombre: string
+  rubro?: string
+  telefono?: string
+  direccion?: string
+  imagen?: string | null
+}
+
+export interface ContactoRsvp {
+  etiqueta: string
+  /** Con código de país, solo dígitos: 591XXXXXXXX */
+  numero: string
+}
+
+export interface Evento {
+  tipo: 'preste' | 'boda' | 'quince' | 'bautizo' | 'cumpleanos' | 'otro'
+  tema: string
+  slug: string
+  urlBase: string
+  anio: number
+  titulo: string
+  lema: string
+  advocacion: string
+  fraternidad?: { nombre: string; lema?: string; danza?: string }
+  localidad: string
+  /** Momento principal (misa). Lo usa la cuenta regresiva y el calendario. */
+  fecha: string
+  fechaFin?: string
+  imagenPortada?: string
+  anfitriones: { titulo: string; nombres: string[]; hijos?: string[] }
+  recibientes?: { titulo: string; nombres: string[] }
+  textoInvitacion: string[]
+  oracion?: { titulo: string; parrafos: string[] }
+  cronograma: DiaCronograma[]
+  lugares: Lugar[]
+  artistas?: { titulo: string; lista: Artista[] }
+  recomendaciones?: { titulo: string; items: string[] }
+  galeria?: { titulo: string; fotos: { src: string; pie?: string }[] }
+  agradecimiento?: { titulo: string; parrafos: string[] }
+  auspiciadores?: { titulo: string; lista: Auspiciador[] }
+  rsvp: {
+    contactos: ContactoRsvp[]
+    googleForm?: string | null
+    fechaLimite?: string
+  }
+  cuposPorDefecto: number
+  musica?: string | null
+  cierre?: { titulo: string; texto?: string; firma?: string }
+  og?: { titulo?: string; descripcion?: string; imagen?: string; colorTema?: string }
+  secciones: SeccionId[]
+}
+
+export interface Invitado {
+  nombre: string | null
+  cupos: number
+}

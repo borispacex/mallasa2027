@@ -1,0 +1,177 @@
+{
+  "tipo": "preste",
+  "tema": "preste-candelaria",
+  "slug": "preste-candelaria-mallasa-2027",
+  "urlBase": "https://tu-dominio.com/preste-candelaria-mallasa-2027/",
+  "anio": 2027,
+  "titulo": "Invitación 2027",
+  "lema": "Con fe y devoción a la Virgen de Candelaria",
+  "advocacion": "Virgen de Candelaria",
+  "fraternidad": {
+    "nombre": "Cullaguada Antigua Porvenir de Mallasa",
+    "lema": "Directo al Triunfo",
+    "danza": "Cullaguada"
+  },
+  "localidad": "Mallasa, La Paz",
+  "fecha": "2027-02-02T11:00:00-04:00",
+  "fechaFin": "2027-02-02T23:00:00-04:00",
+  "imagenPortada": "img/virgen.webp",
+  "anfitriones": {
+    "titulo": "Prestes y Pasantes 2027",
+    "nombres": ["[Nombre del Preste]", "[Nombre de la Prestera]"],
+    "hijos": ["[Hijo/a 1]", "[Hijo/a 2]"]
+  },
+  "recibientes": {
+    "titulo": "Recibientes 2028",
+    "nombres": ["[Nombre del Recibiente]", "[Nombre de la Recibiente]"]
+  },
+  "textoInvitacion": [
+    "Saludan a usted(es) muy cordialmente y tienen el grato honor de invitarle(s) a la Gran Fiesta y Santa Misa en honor a la Santísima Virgen de Candelaria.",
+    "Pasado el acto religioso, rogamos acompañarnos a nuestro domicilio a un brindis de honor. Agradecemos contar con su grata presencia durante los días de nuestra fiesta."
+  ],
+  "oracion": {
+    "titulo": "Oración a la Virgen de Candelaria",
+    "parrafos": [
+      "Madre nuestra, Virgen de Candelaria, luz que guía a tu pueblo: llegamos ante tu imagen con el corazón agradecido por cada bendición recibida en este año.",
+      "Te encomendamos a nuestras familias, a nuestra fraternidad y a todos los que hoy danzan y celebran en tu honor. Ilumina nuestros caminos, sana nuestras penas y mantén encendida la llama de nuestra fe.",
+      "Acompáñanos siempre, dulce Madre, y enséñanos a llevar a Cristo en nuestro corazón. Amén."
+    ]
+  },
+  "cronograma": [
+    {
+      "dia": "2027-02-01",
+      "titulo": "Víspera",
+      "actividades": [
+        { "hora": "10:00", "actividad": "Tradicional faeneado y wilancha", "lugar": "domicilio" },
+        { "hora": "14:00", "actividad": "Armado de andas", "lugar": "domicilio" },
+        {
+          "hora": "19:00",
+          "actividad": "Salida de andas rumbo a la iglesia, quema de fuegos artificiales y entrega de disfraces",
+          "lugar": "domicilio"
+        }
+      ]
+    },
+    {
+      "dia": "2027-02-02",
+      "titulo": "Día central",
+      "actividades": [
+        { "hora": "11:00", "actividad": "Santa Misa en honor a Nuestra Señora Virgen de Candelaria", "lugar": "iglesia" },
+        { "hora": "14:00", "actividad": "Concentración de la fraternidad", "lugar": "domicilio" },
+        { "hora": "15:00", "actividad": "Partida de la gran caravana folklórica rumbo al palco oficial", "lugar": "palco" },
+        { "hora": "16:00", "actividad": "Tradicional cueca con Pasantes 2027 y Recibientes 2028", "lugar": "domicilio" }
+      ]
+    },
+    {
+      "dia": "2027-02-03",
+      "titulo": "Recepción",
+      "actividades": [
+        { "hora": "07:00", "actividad": "Tradicional diana y fricasé", "lugar": "domicilio" },
+        { "hora": "10:00", "actividad": "Partida rumbo al domicilio de los Recibientes 2028" },
+        { "hora": "16:00", "actividad": "Gran recepción con orquesta invitada", "lugar": "domicilio" }
+      ]
+    }
+  ],
+  "lugares": [
+    {
+      "id": "iglesia",
+      "titulo": "Santa Misa",
+      "nombre": "Iglesia Virgen de Candelaria",
+      "direccion": "Plaza 2 de Febrero, Mallasa, La Paz",
+      "dia": "2027-02-02",
+      "hora": "11:00"
+    },
+    {
+      "id": "domicilio",
+      "titulo": "Brindis y recepción",
+      "nombre": "Domicilio de los Prestes",
+      "direccion": "[Calle y número], Mallasa, La Paz",
+      "dia": "2027-02-02",
+      "hora": "14:00"
+    },
+    {
+      "id": "palco",
+      "titulo": "Entrada folklórica",
+      "nombre": "Palco oficial",
+      "direccion": "[Ubicación del palco], Mallasa, La Paz",
+      "dia": "2027-02-02",
+      "hora": "15:00"
+    }
+  ],
+  "artistas": {
+    "titulo": "Estaremos amenizados con los mejores artistas del momento",
+    "lista": [
+      { "nombre": "[Banda principal]", "tipo": "Banda", "dia": "2027-02-02", "imagen": null },
+      { "nombre": "[Grupo internacional 1]", "tipo": "Grupo", "dia": "2027-02-02", "imagen": null },
+      { "nombre": "[Grupo internacional 2]", "tipo": "Grupo", "dia": "2027-02-03", "imagen": null },
+      { "nombre": "[Artista invitada]", "tipo": "Solista", "dia": "2027-02-03", "imagen": null }
+    ]
+  },
+  "recomendaciones": {
+    "titulo": "Para tomar en cuenta",
+    "items": [
+      "Vestimenta elegante o traje típico.",
+      "La misa comienza puntualmente; les pedimos llegar con tiempo.",
+      "Las fraternidades se concentran en el domicilio de los Prestes antes de la entrada."
+    ]
+  },
+  "galeria": {
+    "titulo": "Fotos del recuerdo",
+    "fotos": [
+      { "src": "img/recuerdo-1.webp", "pie": "Prestes y familia" },
+      { "src": "img/recuerdo-2.webp", "pie": "Nuestra fraternidad" },
+      { "src": "img/recuerdo-3.webp", "pie": "Entrada folklórica" }
+    ]
+  },
+  "agradecimiento": {
+    "titulo": "Agradecimiento",
+    "parrafos": [
+      "Agradecemos primero a Dios y a nuestra querida Virgen de Candelaria por las bendiciones recibidas.",
+      "A nuestra familia, compadres y amigos por acompañarnos en este acontecimiento tan especial, y a los componentes de nuestra fraternidad por su devoción y alegría."
+    ]
+  },
+  "auspiciadores": {
+    "titulo": "Nos acompañan",
+    "lista": [
+      { "nombre": "[Sastrería]", "rubro": "Trajes para damas y caballeros", "telefono": "59170000000" },
+      { "nombre": "[Bordados]", "rubro": "Trajes y mantas folklóricas", "telefono": "59170000000" },
+      { "nombre": "[Diseños exclusivos]", "rubro": "Polleras y mantas", "telefono": "59170000000" }
+    ]
+  },
+  "rsvp": {
+    "contactos": [
+      { "etiqueta": "Confirmar al Preste", "numero": "59170000000" },
+      { "etiqueta": "Confirmar a la Prestera", "numero": "59170000000" }
+    ],
+    "googleForm": null,
+    "fechaLimite": "2027-01-25"
+  },
+  "cuposPorDefecto": 2,
+  "musica": "musica.mp3",
+  "cierre": {
+    "titulo": "¡Los esperamos!",
+    "texto": "Su presencia engrandecerá nuestra fiesta.",
+    "firma": "Mallasa, febrero de 2027"
+  },
+  "og": {
+    "titulo": "Preste Virgen de Candelaria 2027 · Mallasa",
+    "descripcion": "Con fe y devoción, los Prestes 2027 tienen el honor de invitarle a la Gran Fiesta en honor a la Virgen de Candelaria.",
+    "imagen": "og.jpg",
+    "colorTema": "#0e2c70"
+  },
+  "secciones": [
+    "portada",
+    "cuenta",
+    "invitacion",
+    "oracion",
+    "cronograma",
+    "lugares",
+    "artistas",
+    "recomendaciones",
+    "galeria",
+    "confirmacion",
+    "calendario",
+    "agradecimiento",
+    "auspiciadores",
+    "cierre"
+  ]
+}
