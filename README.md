@@ -39,6 +39,15 @@ Prueba un enlace personalizado: `http://localhost:5173/?n=Familia%20Quispe&c=4`
    (en `src/themes/index.ts`).
 5. `npm run validar` te dice qué falta o está mal (horas, orden, números, archivos).
 
+## Cambiar textos
+| Quiero cambiar | Archivo |
+|---|---|
+| Datos del evento: nombres, fecha, cronograma, lugares, oración, fotos | `src/data/evento.json` |
+| Rótulos y mensajes: botones, títulos, formulario, WhatsApp | `src/data/textos.json` |
+
+Cambia solo lo que está a la derecha de `:`. Las palabras entre llaves, como `{nombre}`, se
+rellenan solas: no las traduzcas. Puedes editar en GitHub (lápiz → **Commit changes**).
+
 ## Enlaces para cada invitado
 ```bash
 cp invitados.ejemplo.csv invitados.csv   # nombre,cupos
@@ -86,13 +95,30 @@ Pendiente: foto de la Iglesia Virgen de Candelaria. Guardarla como `public/img/i
 
 ## Publicar
 ### Surge.sh (enlace oficial)
-Cada push a `main` publica en https://mallasa2027.surge.sh/. Configurar **una sola vez**, en tu terminal:
-```bash
-npm install -g surge
-surge login     # pide correo y contraseña (crea la cuenta si no existe)
-surge token     # muestra el token; no lo guardes en el repositorio
-gh secret set SURGE_TOKEN --repo borispacex/mallasa2027   # pegar el token
-```
+Sitio: https://mallasa2027.surge.sh/ · Con invitado: https://mallasa2027.surge.sh/?n=Familia%20Quispe&c=4
+
+[Surge](https://surge.sh) aloja sitios estáticos. Cada push a `main` publica solo
+(paso "Publicar en Surge" de `.github/workflows/deploy.yml`).
+
+**Configuración inicial (ya hecha; sirve para repetirla en otra cuenta o equipo)**
+
+1. Instalar: `npm.cmd install -g surge`
+2. Crear cuenta o entrar: `surge.cmd login`. No hay registro por web: con un correo nuevo, la
+   cuenta se crea ahí. Usa una contraseña propia de Surge; no se ve al escribirla.
+3. Obtener el token: `surge.cmd token`
+4. En GitHub: [Settings → Secrets → Actions → New secret](https://github.com/borispacex/mallasa2027/settings/secrets/actions/new),
+   nombre `SURGE_TOKEN`, pegar el token y **Add secret**.
+
+La contraseña y el token nunca van en el repositorio.
+
+**Día a día (con interfaz)**
+- Ver publicaciones: [Actions](https://github.com/borispacex/mallasa2027/actions). Verde: publicado.
+  Rojo: error. **Run workflow** vuelve a publicar.
+- Editar textos: `src/data/evento.json` en GitHub (lápiz → **Commit changes**).
+
+**Duración:** el subdominio es gratuito y no tiene fecha de vencimiento conocida, pero depende de
+que Surge mantenga su servicio; no está garantizado. GitHub Pages queda como respaldo.
+Para dar de baja el sitio: `surge.cmd teardown mallasa2027.surge.sh`.
 
 ### GitHub Pages (respaldo)
 La invitación se publica en GitHub Pages: https://borispacex.github.io/mallasa2027/

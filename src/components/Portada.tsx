@@ -1,6 +1,7 @@
 import type { Evento, Invitado } from '../types'
 import { fechaLarga } from '../lib/fecha'
 import { Aparecer, FranjaWiphala } from './ui'
+import textos from '../data/textos.json'
 
 export function Portada({ evento, invitado }: { evento: Evento; invitado: Invitado }) {
   const { fraternidad, anfitriones } = evento
@@ -53,7 +54,7 @@ export function Portada({ evento, invitado }: { evento: Evento; invitado: Invita
               ))}
             </ul>
             {anfitriones.hijos?.length ? (
-              <p className="mt-2 text-white/85">e hijos: {anfitriones.hijos.join(' y ')}</p>
+              <p className="mt-2 text-white/85">{textos.portada.hijos} {anfitriones.hijos.join(textos.portada.union)}</p>
             ) : null}
           </Aparecer>
           <Aparecer retraso={400}>
@@ -62,7 +63,7 @@ export function Portada({ evento, invitado }: { evento: Evento; invitado: Invita
             </p>
             {invitado.nombre && (
               <p className="mt-4 text-white/90">
-                Con cariño para <strong className="text-oro">{invitado.nombre}</strong>
+                {textos.portada.paraInvitado} <strong className="text-oro">{invitado.nombre}</strong>
               </p>
             )}
           </Aparecer>

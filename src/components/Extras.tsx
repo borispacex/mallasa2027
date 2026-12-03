@@ -2,6 +2,7 @@ import type { Evento } from '../types'
 import { fechaLarga, horaDe } from '../lib/fecha'
 import { descargarIcs, enlaceGoogleCalendar, enlaceWhatsapp, type DatosCalendario } from '../lib/enlaces'
 import { Aparecer, Cinta, Icono, Seccion } from './ui'
+import textos from '../data/textos.json'
 
 export function Calendario({ evento }: { evento: Evento }) {
   const principal = evento.lugares.find((l) => l.dia === evento.fecha.slice(0, 10)) ?? evento.lugares[0]
@@ -16,16 +17,16 @@ export function Calendario({ evento }: { evento: Evento }) {
     <Seccion id="calendario" ancho="max-w-3xl" className="text-center">
       <Aparecer>
         <Icono nombre="calendario" className="mx-auto size-12 text-oro" />
-        <p className="mt-3 font-script text-4xl text-oro sm:text-5xl">Agéndalo</p>
+        <p className="mt-3 font-script text-4xl text-oro sm:text-5xl">{textos.calendario.titulo}</p>
         <p className="mt-2 text-lg text-white">
           {fechaLarga(evento.fecha)} · {horaDe(evento.fecha)} hrs.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <a href={enlaceGoogleCalendar(datos)} target="_blank" rel="noopener" className="boton-oro">
-            <Icono nombre="calendario" /> Google Calendar
+            <Icono nombre="calendario" /> {textos.calendario.google}
           </a>
           <button type="button" onClick={() => descargarIcs(datos, evento.slug)} className="boton-borde text-white">
-            <Icono nombre="descargar" /> iPhone / Outlook (.ics)
+            <Icono nombre="descargar" /> {textos.calendario.archivo}
           </button>
         </div>
       </Aparecer>
@@ -57,10 +58,10 @@ export function Auspiciadores({ evento }: { evento: Evento }) {
                 {x.telefono && (
                   <div className="mt-2 flex gap-3 text-sm font-bold">
                     <a href={`tel:+${x.telefono.replace(/\D/g, '')}`} className="inline-flex items-center gap-1 text-celeste">
-                      <Icono nombre="telefono" className="size-4" /> Llamar
+                      <Icono nombre="telefono" className="size-4" /> {textos.auspiciadores.llamar}
                     </a>
-                    <a href={enlaceWhatsapp(x.telefono, 'Hola, vi su anuncio en la invitación del preste.')} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-verde">
-                      <Icono nombre="whatsapp" className="size-4" /> WhatsApp
+                    <a href={enlaceWhatsapp(x.telefono, textos.auspiciadores.mensaje)} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-verde">
+                      <Icono nombre="whatsapp" className="size-4" /> {textos.auspiciadores.whatsapp}
                     </a>
                   </div>
                 )}

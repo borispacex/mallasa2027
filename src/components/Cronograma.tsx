@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Evento } from '../types'
 import { diaCorto, diaLargo, minutos } from '../lib/fecha'
 import { Aparecer, Cinta, Icono, Seccion } from './ui'
+import textos from '../data/textos.json'
 
 /**
  * Celular: pestañas por día. Desktop: todos los días en columnas.
@@ -18,7 +19,7 @@ export function Cronograma({ evento }: { evento: Evento }) {
 
   return (
     <Seccion id="cronograma" ancho="max-w-6xl">
-      <Cinta>Cronograma Folklórico</Cinta>
+      <Cinta>{textos.cronograma.titulo}</Cinta>
 
       <div role="tablist" className="mb-6 flex justify-center gap-2 lg:hidden">
         {dias.map((d, i) => (

@@ -1,14 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { Evento, SeccionId } from '../types'
+import textos from '../data/textos.json'
 
-const ETIQUETAS: Partial<Record<SeccionId, string>> = {
-  invitacion: 'Invitación',
-  cronograma: 'Cronograma',
-  lugares: 'Lugares',
-  artistas: 'Artistas',
-  galeria: 'Fotos',
-  confirmacion: 'Confirmar',
-}
+const ETIQUETAS: Partial<Record<SeccionId, string>> = textos.menu
 
 /** Menú superior fijo. Solo en desktop (en celular se navega con scroll). */
 export function Navegacion({ evento }: { evento: Evento }) {

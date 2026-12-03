@@ -3,6 +3,7 @@ import type { Evento, Lugar } from '../types'
 import { diaLargo } from '../lib/fecha'
 import { enlaceMapaEmbebido, enlaceMaps } from '../lib/enlaces'
 import { Aparecer, Cinta, Icono, Seccion } from './ui'
+import textos from '../data/textos.json'
 
 function TarjetaLugar({ lugar }: { lugar: Lugar }) {
   // El mapa embebido se carga solo si el invitado lo pide (es pesado en datos móviles).
@@ -38,11 +39,11 @@ function TarjetaLugar({ lugar }: { lugar: Lugar }) {
         )}
         <div className="mt-auto flex flex-wrap gap-2 pt-5">
           <a href={enlaceMaps(lugar.direccion, lugar.maps)} target="_blank" rel="noopener" className="boton-oro text-sm">
-            <Icono nombre="ubicacion" /> Cómo llegar
+            <Icono nombre="ubicacion" /> {textos.lugares.comoLlegar}
           </a>
           {!mapa && (
             <button type="button" onClick={() => setMapa(true)} className="boton-borde text-sm text-tinta">
-              Ver mapa
+              {textos.lugares.verMapa}
             </button>
           )}
         </div>
@@ -54,7 +55,7 @@ function TarjetaLugar({ lugar }: { lugar: Lugar }) {
 export function Lugares({ evento }: { evento: Evento }) {
   return (
     <Seccion id="lugares" ancho="max-w-6xl">
-      <Cinta>¿Dónde?</Cinta>
+      <Cinta>{textos.lugares.titulo}</Cinta>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {evento.lugares.map((l, i) => (
           <Aparecer key={l.id} retraso={i * 100}>

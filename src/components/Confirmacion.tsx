@@ -3,6 +3,8 @@ import type { Evento, Invitado } from '../types'
 import { diaCorto, diaLargo } from '../lib/fecha'
 import { enlaceWhatsapp } from '../lib/enlaces'
 import { Aparecer, Cinta, Icono, Seccion } from './ui'
+import textos from '../data/textos.json'
+import { rellenar } from '../lib/texto'
 
 /** Confirmación sin backend: arma un mensaje de WhatsApp prellenado. */
 export function Confirmacion({ evento, invitado }: { evento: Evento; invitado: Invitado }) {
@@ -15,16 +17,17 @@ export function Confirmacion({ evento, invitado }: { evento: Evento; invitado: I
   const alternarDia = (d: string) =>
     setDias((xs) => (xs.includes(d) ? xs.filter((x) => x !== d) : [...xs, d].sort()))
 
-  const nombreFiesta =
-    evento.tipo === 'preste' ? `al Preste de la ${evento.advocacion} ${evento.anio}` : `a la fiesta de ${evento.advocacion}`
+  const m = textos.mensajeConfirmacion
+  const fiesta = rellenar(evento.tipo === 'preste' ? m.fiestaPreste : m.fiestaOtra, {
+    advocacion: evento.advocacion,
+    anio: evento.anio,
+  })
   const texto = [
-    `¡Hola! Soy ${nombre.trim() || '(mi nombre)'}.`,
-    asiste
-      ? `Confirmo mi asistencia ${nombreFiesta}. 🙏`
-      : `Lamentablemente no podré asistir ${nombreFiesta}. ¡Muchas bendiciones!`,
-    asiste ? `Personas: ${cantidad}` : '',
-    asiste && evento.cronograma.length > 1 ? `Días: ${dias.map(diaCorto).join(', ') || '—'}` : '',
-    mensaje.trim() ? `Mensaje: ${mensaje.trim()}` : '',
+    rellenar(m.saludo, { nombre: nombre.trim() || m.sinNombre }),
+    rellenar(asiste ? m.asiste : m.noAsiste, { fiesta }),
+    asiste ? rellenar(m.personas, { cantidad }) : '',
+    asiste && evento.cronograma.length > 1 ? rellenar(m.dias, { dias: dias.map(diaCorto).join(', ') || '—' }) : '',
+    mensaje.trim() ? rellenar(m.mensaje, { mensaje: mensaje.trim() }) : '',
   ]
     .filter(Boolean)
     .join('\n')
@@ -34,33 +37,33 @@ export function Confirmacion({ evento, invitado }: { evento: Evento; invitado: I
 
   return (
     <Seccion id="confirmacion" ancho="max-w-3xl">
-      <Cinta>Confirma tu asistencia</Cinta>
+      <Cinta>{textos.confirmacion.titulo}</Cinta>
       <Aparecer>
         <form
           onSubmit={(e) => e.preventDefault()}
           className="rounded-3xl bg-pergamino p-6 text-tinta shadow-2xl ring-4 ring-oro sm:p-10"
         >
           <p className="text-center font-semibold">
-            Hemos reservado <span className="font-titulo text-2xl text-rojo">{invitado.cupos}</span>{' '}
-            {invitado.cupos === 1 ? 'lugar' : 'lugares'} en su honor.
+            {textos.cupos.antes} <span className="font-titulo text-2xl text-rojo">{invitado.cupos}</span>{' '}
+            {invitado.cupos === 1 ? textos.cupos.lugar : textos.cupos.lugares} {textos.cupos.despues}.
             {limite && (
               <>
                 <br />
-                Por favor confirme hasta el <strong>{diaLargo(limite).toLowerCase()}</strong>.
+                {textos.confirmacion.fechaLimite} <strong>{diaLargo(limite).toLowerCase()}</strong>.
               </>
             )}
           </p>
 
           <label className="mt-6 block text-sm font-bold">
-            Nombre
-            <input className={`${campo} mt-1`} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Su nombre o familia" />
+            {textos.confirmacion.nombre}
+            <input className={`${campo} mt-1`} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder={textos.confirmacion.nombreEjemplo} />
           </label>
 
           <fieldset className="mt-5 grid grid-cols-2 gap-3">
-            <legend className="mb-1 text-sm font-bold">¿Nos acompaña?</legend>
+            <legend className="mb-1 text-sm font-bold">{textos.confirmacion.pregunta}</legend>
             {[
-              [true, 'Sí, asistiré'],
-              [false, 'No podré'],
+              [true, textos.confirmacion.si],
+              [false, textos.confirmacion.no],
             ].map(([v, t]) => (
               <label
                 key={String(v)}
@@ -77,18 +80,18 @@ export function Confirmacion({ evento, invitado }: { evento: Evento; invitado: I
           {asiste && (
             <>
               <label className="mt-5 block text-sm font-bold">
-                ¿Cuántas personas?
+                {textos.confirmacion.cuantas}
                 <select className={`${campo} mt-1`} value={cantidad} onChange={(e) => setCantidad(Number(e.target.value))}>
                   {Array.from({ length: invitado.cupos }, (_, i) => i + 1).map((n) => (
                     <option key={n} value={n}>
-                      {n} {n === 1 ? 'persona' : 'personas'}
+                      {n} {n === 1 ? textos.confirmacion.persona : textos.confirmacion.personas}
                     </option>
                   ))}
                 </select>
               </label>
               {evento.cronograma.length > 1 && (
                 <fieldset className="mt-5">
-                  <legend className="mb-2 text-sm font-bold">¿Qué días nos acompaña?</legend>
+                  <legend className="mb-2 text-sm font-bold">{textos.confirmacion.queDias}</legend>
                   <div className="flex flex-wrap gap-2">
                     {evento.cronograma.map((d) => (
                       <label
@@ -109,8 +112,8 @@ export function Confirmacion({ evento, invitado }: { evento: Evento; invitado: I
           )}
 
           <label className="mt-5 block text-sm font-bold">
-            Mensaje (opcional)
-            <textarea className={`${campo} mt-1 min-h-24`} value={mensaje} onChange={(e) => setMensaje(e.target.value)} placeholder="Unas palabras para los Prestes" />
+            {textos.confirmacion.mensaje}
+            <textarea className={`${campo} mt-1 min-h-24`} value={mensaje} onChange={(e) => setMensaje(e.target.value)} placeholder={textos.confirmacion.mensajeEjemplo} />
           </label>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -125,7 +128,7 @@ export function Confirmacion({ evento, invitado }: { evento: Evento; invitado: I
                 onClick={(e) => {
                   if (!nombre.trim()) {
                     e.preventDefault()
-                    alert('Escriba su nombre para confirmar.')
+                    alert(textos.confirmacion.faltaNombre)
                   }
                 }}
               >
@@ -135,7 +138,7 @@ export function Confirmacion({ evento, invitado }: { evento: Evento; invitado: I
           </div>
           {evento.rsvp.googleForm && (
             <a href={evento.rsvp.googleForm} target="_blank" rel="noopener" className="boton-borde mt-3 w-full text-tinta">
-              Confirmar por formulario
+              {textos.confirmacion.formulario}
             </a>
           )}
         </form>

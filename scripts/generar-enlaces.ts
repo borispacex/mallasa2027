@@ -4,8 +4,10 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import type { Evento } from '../src/types'
 import { tokenInvitado } from '../src/lib/invitado'
+import { rellenar } from '../src/lib/texto'
 
 const [archivo = 'invitados.csv', urlArg] = process.argv.slice(2)
+const textos = JSON.parse(readFileSync('src/data/textos.json', 'utf8'))
 const evento: Evento = JSON.parse(readFileSync('src/data/evento.json', 'utf8'))
 const base = (urlArg ?? evento.urlBase).replace(/\/?$/, '/')
 
@@ -21,10 +23,14 @@ for (const fila of filas) {
   const nombre = (Number.isNaN(Number(partes.at(-1))) ? partes : partes.slice(0, -1)).join(',').trim().replace(/^"|"$/g, '')
   if (!nombre) continue
   const enlace = `${base}?i=${tokenInvitado(nombre, cupos)}`
-  const mensaje =
-    `${nombre}: con mucho cariño, los ${evento.anfitriones.titulo} le invitamos a la fiesta en honor a la ` +
-    `${evento.advocacion}. Reservamos ${cupos} ${cupos === 1 ? 'lugar' : 'lugares'} para usted. ` +
-    `Vea su invitación aquí: ${enlace}`
+  const mensaje = rellenar(textos.mensajeInvitacion, {
+    nombre,
+    anfitriones: evento.anfitriones.titulo,
+    advocacion: evento.advocacion,
+    cupos,
+    lugares: cupos === 1 ? textos.cupos.lugar : textos.cupos.lugares,
+    enlace,
+  })
   const wa = `https://wa.me/?text=${encodeURIComponent(mensaje)}`
   salida.push([nombre, cupos, enlace, mensaje, wa].map(csv).join(','))
 }
