@@ -169,9 +169,13 @@ body.bloqueado {
 }
 
 /* ---------- Brillo holográfico (como el papel tornasol de las invitaciones) ---------- */
-.brillo {
-  position: relative;
-  isolation: isolate;
+/* En la capa "components" para que "fixed" o "absolute" de Tailwind puedan ganar.
+   Fuera de capa, este "relative" anulaba el "fixed" del sobre y la página quedaba trabada. */
+@layer components {
+  .brillo {
+    position: relative;
+    isolation: isolate;
+  }
 }
 .brillo::after {
   content: '';

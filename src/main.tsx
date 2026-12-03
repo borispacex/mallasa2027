@@ -14,6 +14,9 @@ import '@fontsource/cormorant-garamond/latin-700.css'
 import './index.css'
 import App from './App'
 
+// Al recargar se vuelve a mostrar el sobre: la página debe empezar arriba y no donde quedó
+history.scrollRestoration = 'manual'
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
