@@ -64,3 +64,13 @@ export function descargarIcs(d: DatosCalendario, archivo: string) {
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+/** Reproductor incrustado de un video de TikTok o YouTube. null si el enlace no se reconoce. */
+export function enlaceReproductor(url: string): { src: string; vertical: boolean } | null {
+  const tiktok = url.match(/tiktok\.com\/.*\/video\/(\d+)/)
+  if (tiktok) return { src: `https://www.tiktok.com/player/v1/${tiktok[1]}?autoplay=1`, vertical: true }
+  const youtube = url.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=)([\w-]{11})/)
+  if (youtube)
+    return { src: `https://www.youtube-nocookie.com/embed/${youtube[1]}?autoplay=1`, vertical: false }
+  return null
+}

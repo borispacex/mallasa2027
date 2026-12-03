@@ -57,6 +57,7 @@
     "mensaje": "Mensaje: {mensaje}"
   },
   "mensajeInvitacion": "{nombre}: con mucho cariño, los {anfitriones} le invitamos a la fiesta en honor a la {advocacion}. Reservamos {cupos} {lugares} para usted. Vea su invitación aquí: {enlace}",
+  "artistas": { "verVideo": "Ver y escuchar", "cerrar": "Cerrar", "abrirFuera": "Abrir en la aplicación" },
   "calendario": { "titulo": "Agéndalo", "google": "Google Calendar", "archivo": "iPhone / Outlook (.ics)" },
   "auspiciadores": {
     "llamar": "Llamar",

@@ -124,10 +124,12 @@
   "artistas": {
     "titulo": "Estaremos amenizados con los mejores artistas del momento",
     "lista": [
-      { "nombre": "[Banda principal]", "tipo": "Banda", "dia": "2027-02-02", "imagen": null },
-      { "nombre": "[Grupo internacional 1]", "tipo": "Grupo", "dia": "2027-02-02", "imagen": null },
-      { "nombre": "[Grupo internacional 2]", "tipo": "Grupo", "dia": "2027-02-03", "imagen": null },
-      { "nombre": "[Artista invitada]", "tipo": "Solista", "dia": "2027-02-03", "imagen": null }
+      {"nombre":"Águilas de América","tipo":"Grupo","enlace":"https://www.tiktok.com/@aguilasdeamericaoficial/video/7576393795680341256","imagen":null},
+      {"nombre":"Grupo Internacional Eclisma","tipo":"Grupo","enlace":"https://www.tiktok.com/@grupoeclismaoficial/video/7695474557246835989","imagen":null},
+      {"nombre":"Agrupación Krimalda","tipo":"Agrupación","enlace":"https://www.tiktok.com/@agrupacionkrimalda/video/7634236948063866120","imagen":null},
+      {"nombre":"Antony y los Internacionales Adoyi","tipo":"Agrupación","enlace":"https://www.tiktok.com/@antonyagrupacionadoyi/video/7715044103922126101","imagen":null},
+      {"nombre":"Agrupación Ábida","tipo":"Grupo","enlace":"https://www.tiktok.com/@abidagg/video/7714893217317014790","imagen":null},
+      {"nombre":"Banda Mayas Amantes","tipo":"Banda","enlace":"https://youtu.be/ZcU88-uHb7o","imagen":null}
     ]
   },
   "recomendaciones": {

@@ -46,6 +46,8 @@ export interface Lugar {
 
 export interface Artista {
   nombre: string
+  /** Video de muestra (TikTok, YouTube) */
+  enlace?: string
   tipo?: string
   dia?: string
   imagen?: string | null
