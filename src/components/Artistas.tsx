@@ -3,7 +3,7 @@ import type { Artista, Evento } from '../types'
 import { enlaceReproductor } from '../lib/enlaces'
 import { diaCorto } from '../lib/fecha'
 import textos from '../data/textos.json'
-import { Aparecer, Icono, Seccion } from './ui'
+import { Aparecer, FranjaWiphala, Icono, Seccion } from './ui'
 
 const iniciales = (n: string) =>
   n
@@ -81,39 +81,47 @@ export function Artistas({ evento }: { evento: Evento }) {
           {a.titulo}
         </h2>
       </Aparecer>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-        {a.lista.map((art, i) => (
-          <Aparecer key={i} retraso={i * 80}>
-            <article className="brillo group overflow-hidden rounded-2xl bg-fondo shadow-2xl ring-2 ring-oro/80">
-              <div className="relative aspect-[4/3] overflow-hidden">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:gap-7">
+        {a.lista.map((art, i) => {
+          const conVideo = !!art.enlace && !!enlaceReproductor(art.enlace)
+          return (
+            <Aparecer key={i} retraso={i * 100}>
+              <article className="afiche brillo group relative aspect-[3/4] overflow-hidden rounded-3xl bg-fondo shadow-2xl">
                 {art.imagen ? (
                   <img
                     src={art.imagen}
                     alt={art.nombre}
                     loading="lazy"
-                    className="size-full object-cover transition duration-500 group-hover:scale-105"
+                    className="size-full object-cover transition duration-700 group-hover:scale-110"
                   />
                 ) : (
                   <div className="grid size-full place-items-center bg-gradient-to-br from-rojo via-oro-oscuro to-verde">
                     <span className="titulo-festivo text-5xl">{iniciales(art.nombre) || '♪'}</span>
                   </div>
                 )}
-              </div>
-              <div className="relative z-10 p-3 sm:p-4">
-                <h3 className="font-titulo text-lg leading-tight text-oro sm:text-xl">{art.nombre}</h3>
-                <p className="mt-1 flex items-center gap-1 text-xs text-white/80 sm:text-sm">
-                  <Icono nombre="estrella" className="size-3.5" />
-                  {[art.tipo, art.dia && diaCorto(art.dia)].filter(Boolean).join(' · ')}
-                </p>
-                {art.enlace && enlaceReproductor(art.enlace) && (
-                  <button type="button" onClick={() => setAbierto(art)} className="boton-oro mt-3 w-full text-sm">
-                    ▶ {textos.artistas.verVideo}
+                <div className="absolute inset-0 z-10 flex flex-col justify-end bg-gradient-to-t from-black/90 via-black/25 to-transparent p-3 text-center sm:p-5">
+                  {art.tipo && (
+                    <p className="mx-auto rounded-full bg-rojo px-3 py-0.5 text-[11px] font-bold tracking-widest text-white uppercase">
+                      {[art.tipo, art.dia && diaCorto(art.dia)].filter(Boolean).join(' · ')}
+                    </p>
+                  )}
+                  <h3 className="titulo-festivo mt-2 text-xl sm:text-3xl">{art.nombre}</h3>
+                </div>
+                {conVideo && (
+                  <button
+                    type="button"
+                    onClick={() => setAbierto(art)}
+                    aria-label={`${textos.artistas.verVideo}: ${art.nombre}`}
+                    className="absolute inset-0 z-20 flex cursor-pointer items-center justify-center"
+                  >
+                    <span className="boton-play">▶</span>
                   </button>
                 )}
-              </div>
-            </article>
-          </Aparecer>
-        ))}
+              </article>
+              <FranjaWiphala className="mx-6 rounded-b-xl" />
+            </Aparecer>
+          )
+        })}
       </div>
       {abierto && <ModalVideo artista={abierto} cerrar={cerrar} />}
     </Seccion>

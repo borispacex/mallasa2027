@@ -124,12 +124,12 @@
   "artistas": {
     "titulo": "Estaremos amenizados con los mejores artistas del momento",
     "lista": [
-      {"nombre":"Águilas de América","tipo":"Grupo","enlace":"https://www.tiktok.com/@aguilasdeamericaoficial/video/7576393795680341256","imagen":null},
-      {"nombre":"Grupo Internacional Eclisma","tipo":"Grupo","enlace":"https://www.tiktok.com/@grupoeclismaoficial/video/7695474557246835989","imagen":null},
-      {"nombre":"Agrupación Krimalda","tipo":"Agrupación","enlace":"https://www.tiktok.com/@agrupacionkrimalda/video/7634236948063866120","imagen":null},
-      {"nombre":"Antony y los Internacionales Adoyi","tipo":"Agrupación","enlace":"https://www.tiktok.com/@antonyagrupacionadoyi/video/7715044103922126101","imagen":null},
-      {"nombre":"Agrupación Ábida","tipo":"Grupo","enlace":"https://www.tiktok.com/@abidagg/video/7714893217317014790","imagen":null},
-      {"nombre":"Banda Mayas Amantes","tipo":"Banda","enlace":"https://youtu.be/ZcU88-uHb7o","imagen":null}
+      {"nombre":"Águilas de América","tipo":"Grupo","enlace":"https://www.tiktok.com/@aguilasdeamericaoficial/video/7576393795680341256","imagen":"img/grupos/aguilas.jpg"},
+      {"nombre":"Grupo Internacional Eclisma","tipo":"Grupo","enlace":"https://www.tiktok.com/@grupoeclismaoficial/video/7695474557246835989","imagen":"img/grupos/eclisma.jpg"},
+      {"nombre":"Agrupación Krimalda","tipo":"Agrupación","enlace":"https://www.tiktok.com/@agrupacionkrimalda/video/7634236948063866120","imagen":"img/grupos/krimalda.jpg"},
+      {"nombre":"Antony y los Internacionales Adoyi","tipo":"Agrupación","enlace":"https://www.tiktok.com/@antonyagrupacionadoyi/video/7715044103922126101","imagen":"img/grupos/adoyi.jpg"},
+      {"nombre":"Agrupación Ábida","tipo":"Grupo","enlace":"https://www.tiktok.com/@abidagg/video/7714893217317014790","imagen":"img/grupos/abida.jpg"},
+      {"nombre":"Banda Mayas Amantes","tipo":"Banda","enlace":"https://youtu.be/ZcU88-uHb7o","imagen":"img/grupos/mayas.jpg"}
     ]
   },
   "recomendaciones": {

@@ -288,6 +288,36 @@ body.bloqueado {
   animation: girar 4s linear infinite;
 }
 
+/* ---------- Afiches de los grupos ---------- */
+.afiche {
+  border: 4px solid var(--c-oro);
+}
+.boton-play {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  padding-left: 0.25rem;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  color: #3a2300;
+  background: linear-gradient(180deg, #fff3a0, var(--c-oro) 45%, var(--c-oroOscuro));
+  animation: latido 1.8s ease-out infinite;
+}
+@keyframes latido {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-oro) 80%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 1.4rem transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boton-play {
+    animation: none;
+  }
+}
+
 /* ---------- Ventana de video de los grupos ---------- */
 .modal-fondo {
   animation: aparecer-fondo 0.25s ease;
