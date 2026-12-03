@@ -1,7 +1,7 @@
 # Invitación digital · Preste Virgen de Candelaria 2027
 
 Invitación web para celular y computadora, solo frontend.
-**Enlace publicado:** https://borispacex.github.io/mallasa2027/
+**Enlace oficial (compartir este):** https://mallasa2027.surge.sh/\n**Respaldo (GitHub Pages):** https://borispacex.github.io/mallasa2027/
 
 **Stack:** Vite + React 19 + TypeScript + Tailwind CSS 4. Sin backend ni base de datos.
 
@@ -58,8 +58,8 @@ Al pegar el enlace en WhatsApp aparece una tarjeta con imagen, título y descrip
 | Descripción | `og.descripcion` |
 
 Cómo se envía:
-- **Genérica** (grupos, estados): https://borispacex.github.io/mallasa2027/ muestra "Señor(a): Familia y amigos".
-- **Personal**: https://borispacex.github.io/mallasa2027/?n=Familia%20Quispe&c=4 muestra el nombre y los lugares reservados.
+- **Genérica** (grupos, estados): https://mallasa2027.surge.sh/ muestra "Señor(a): Familia y amigos".
+- **Personal**: https://mallasa2027.surge.sh/?n=Familia%20Quispe&c=4 muestra el nombre y los lugares reservados.
 - **Muchos invitados**: `npm run enlaces -- invitados.csv` genera `enlaces.csv`; abre el link
   de WhatsApp de cada fila, elige el contacto y envía.
 
@@ -85,6 +85,16 @@ Pendiente: foto de la Iglesia Virgen de Candelaria. Guardarla como `public/img/i
 `"imagen": "img/iglesia.jpg"` al lugar `iglesia` en `evento.json`.
 
 ## Publicar
+### Surge.sh (enlace oficial)
+Cada push a `main` publica en https://mallasa2027.surge.sh/. Configurar **una sola vez**, en tu terminal:
+```bash
+npm install -g surge
+surge login     # pide correo y contraseña (crea la cuenta si no existe)
+surge token     # muestra el token; no lo guardes en el repositorio
+gh secret set SURGE_TOKEN --repo borispacex/mallasa2027   # pegar el token
+```
+
+### GitHub Pages (respaldo)
 La invitación se publica en GitHub Pages: https://borispacex.github.io/mallasa2027/
 
 Cada `git push` a `main` ejecuta `.github/workflows/deploy.yml`, que valida, compila y publica.
