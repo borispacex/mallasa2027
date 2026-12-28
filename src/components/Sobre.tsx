@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Evento, Invitado } from '../types'
 import { FranjaWiphala, Icono } from './ui'
+import { Mixtura } from './Mixtura'
 import textos from '../data/textos.json'
 
 /**
@@ -20,28 +21,32 @@ export function Sobre({
   const [oculto, setOculto] = useState(false)
 
   useEffect(() => {
-    document.body.classList.toggle('bloqueado', !oculto)
+    document.body.classList.toggle('bloqueado', !saliendo)
     return () => document.body.classList.remove('bloqueado')
-  }, [oculto])
+  }, [saliendo])
 
-  if (oculto) return null
+  // El sobre desaparece, pero la mixtura sigue cayendo sobre la invitación
+  if (oculto) return <Mixtura />
 
   const abrir = () => {
     alAbrir()
     setSaliendo(true)
-    setTimeout(() => setOculto(true), 800)
+    setTimeout(() => setOculto(true), 1000)
   }
 
   return (
-    <div
-      className={`brillo fixed inset-0 z-50 flex flex-col overflow-y-auto bg-gradient-to-b from-fondo via-fondo2 to-fondo transition-all duration-700 ${
-        saliendo ? 'pointer-events-none scale-105 opacity-0' : 'opacity-100'
-      }`}
-      role="dialog"
-      aria-label="Invitación"
-    >
-      <FranjaWiphala />
-      <div className="relative z-10 m-auto flex w-full max-w-md flex-col items-center px-6 py-10 text-center">
+    <>
+      {saliendo && <Mixtura />}
+      <div
+        className={`sobre fixed inset-0 z-50 flex flex-col overflow-x-hidden overflow-y-auto ${saliendo ? 'sobre-abriendo pointer-events-none overflow-hidden' : ''}`}
+        role="dialog"
+        aria-label="Invitación"
+      >
+      {/* Dos hojas que se abren como las puertas de la iglesia */}
+      <div className="sobre-hoja sobre-izquierda brillo" aria-hidden />
+      <div className="sobre-hoja sobre-derecha brillo" aria-hidden />
+      <FranjaWiphala className="sobre-contenido relative z-10 shrink-0" />
+      <div className="sobre-contenido relative z-10 m-auto flex w-full max-w-md flex-col items-center px-6 py-10 text-center">
         <p className="titulo-oro text-2xl tracking-wide sm:text-3xl">{evento.titulo}</p>
         <p className="mt-2 font-serif text-lg italic text-white/90">{evento.lema}</p>
 
@@ -80,7 +85,8 @@ export function Sobre({
         </button>
         {evento.musica && <p className="mt-3 text-xs text-white/70">{textos.sobre.avisoMusica}</p>}
       </div>
-      <FranjaWiphala />
-    </div>
+      <FranjaWiphala className="sobre-contenido relative z-10 shrink-0" />
+      </div>
+    </>
   )
 }

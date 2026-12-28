@@ -51,6 +51,8 @@ export interface Artista {
   tipo?: string
   dia?: string
   imagen?: string | null
+  /** true cuando la imagen es un recorte transparente con el logo oficial incluido */
+  recorte?: boolean
 }
 
 export interface Auspiciador {
@@ -82,7 +84,11 @@ export interface Evento {
   fecha: string
   fechaFin?: string
   imagenPortada?: string
-  anfitriones: { titulo: string; nombres: string[]; hijos?: string[] }
+  /** Imagen de fondo panorámica para la portada (ej. vista aérea de la localidad) */
+  imagenFondoPortada?: string
+  /** Recorte transparente de la iglesia al pie de la Virgen en la portada */
+  imagenIglesiaPortada?: string
+  anfitriones: { titulo: string; nombres: string[]; hijos?: string[]; subtitulo?: string }
   recibientes?: { titulo: string; nombres: string[] }
   textoInvitacion: string[]
   oracion?: { titulo: string; parrafos: string[] }
@@ -91,7 +97,7 @@ export interface Evento {
   sobreLocalidad?: {
     titulo: string
     texto?: string
-    fotos: { src: string; pie: string; credito: string; fuente: string }[]
+    fotos: { src: string; pie: string; credito?: string; fuente?: string }[]
   }
   artistas?: { titulo: string; lista: Artista[] }
   recomendaciones?: { titulo: string; items: string[] }

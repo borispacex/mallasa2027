@@ -225,13 +225,73 @@ body.bloqueado {
   }
 }
 
+/* ---------- Curvas de movimiento (una sola personalidad en todo el sitio) ---------- */
+:root {
+  --salida: cubic-bezier(0.23, 1, 0.32, 1);
+  --puerta: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* ---------- Apertura del sobre ---------- */
+.sobre-hoja {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  background: linear-gradient(180deg, var(--c-fondo), var(--c-fondo2) 50%, var(--c-fondo));
+  transition: transform 800ms var(--puerta) 150ms;
+}
+.sobre-izquierda {
+  left: 0;
+}
+.sobre-derecha {
+  right: 0;
+}
+.sobre-contenido {
+  transition:
+    opacity 200ms ease,
+    transform 250ms var(--salida);
+}
+.sobre-abriendo .sobre-contenido {
+  opacity: 0;
+  transform: scale(0.96);
+}
+.sobre-abriendo .sobre-izquierda {
+  transform: translateX(-100%);
+  box-shadow: 6px 0 0 var(--c-oro);
+}
+.sobre-abriendo .sobre-derecha {
+  transform: translateX(100%);
+  box-shadow: -6px 0 0 var(--c-oro);
+}
+
+/* ---------- Mixtura ---------- */
+.mixtura {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mixtura i {
+  position: absolute;
+  top: -24px;
+  animation-name: caer;
+  animation-timing-function: cubic-bezier(0.3, 0.2, 0.7, 1);
+  animation-fill-mode: both;
+}
+@keyframes caer {
+  to {
+    transform: translate3d(var(--viento), 110vh, 0) rotate3d(1, 1, 0.4, var(--giro));
+  }
+}
+
 /* ---------- Aparición al hacer scroll ---------- */
 .aparecer {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(16px);
   transition:
-    opacity 0.9s ease,
-    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity 500ms ease,
+    transform 600ms var(--salida);
 }
 .aparecer.visible {
   opacity: 1;
@@ -253,14 +313,16 @@ body.bloqueado {
     0 4px 0 color-mix(in srgb, var(--c-oroOscuro) 60%, black),
     0 10px 20px rgb(0 0 0 / 0.3);
   transition:
-    transform 0.15s,
-    box-shadow 0.15s;
+    transform 160ms var(--salida),
+    box-shadow 160ms var(--salida);
 }
-.boton-oro:hover {
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .boton-oro:hover {
+    transform: translateY(-1px);
+  }
 }
 .boton-oro:active {
-  transform: translateY(3px);
+  transform: translateY(3px) scale(0.97);
   box-shadow: 0 1px 0 color-mix(in srgb, var(--c-oroOscuro) 60%, black);
 }
 .boton-borde {
@@ -272,7 +334,12 @@ body.bloqueado {
   padding: 0.7rem 1.3rem;
   font-weight: 600;
   border: 2px solid currentColor;
-  transition: background 0.2s;
+  transition:
+    background 200ms ease,
+    transform 160ms var(--salida);
+}
+.boton-borde:active {
+  transform: scale(0.97);
 }
 .boton-borde:hover {
   background: rgb(255 255 255 / 0.12);
@@ -306,7 +373,17 @@ body.bloqueado {
   font-size: 1.5rem;
   color: #3a2300;
   background: linear-gradient(180deg, #fff3a0, var(--c-oro) 45%, var(--c-oroOscuro));
-  animation: latido 1.8s ease-out infinite;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+  transition: transform 160ms var(--salida);
+}
+@media (hover: hover) and (pointer: fine) {
+  .afiche:hover .boton-play {
+    transform: scale(1.12);
+    animation: latido 1.4s ease-out infinite;
+  }
+}
+button:active > .boton-play {
+  transform: scale(0.94);
 }
 @keyframes latido {
   from {
@@ -387,5 +464,19 @@ body.bloqueado {
   .resplandor,
   .girando {
     animation: none;
+  }
+}
+
+/* Movimiento reducido: sin mixtura ni puertas; el sobre solo se desvanece */
+@media (prefers-reduced-motion: reduce) {
+  .mixtura {
+    display: none;
+  }
+  .sobre-hoja {
+    transition: opacity 200ms ease;
+  }
+  .sobre-abriendo .sobre-hoja {
+    transform: none;
+    opacity: 0;
   }
 }

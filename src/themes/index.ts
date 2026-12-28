@@ -23,6 +23,32 @@ export interface Tema {
 }
 
 export const temas: Record<string, Tema> = {
+  // Inspirado en la invitación física 2027 de Mallasa:
+  // verde esmeralda + dorado festivo + rojo guindo + pergamino cálido.
+  'preste-mallasa': {
+    nombre: 'Preste Mallasa 2027 (verde y oro)',
+    colores: {
+      fondo: '#005e27',
+      fondo2: '#008c3b',
+      celeste: '#15803d',
+      oro: '#ffd426',
+      oroOscuro: '#c98a00',
+      rojo: '#b51226',
+      verde: '#007a33',
+      pergamino: '#f7e6ad',
+      pergaminoOscuro: '#d8b255',
+      tinta: '#1d2b1f',
+      texto: '#ffffff',
+    },
+    fuentes: {
+      titulo: "'Lilita One', system-ui, sans-serif",
+      script: "'Great Vibes', cursive",
+      cuerpo: "'Montserrat', system-ui, sans-serif",
+      serif: "'Cormorant Garamond', Georgia, serif",
+    },
+    wiphala: true,
+    brillo: true,
+  },
   // Inspirado en las invitaciones impresas de preste paceñas:
   // azul rey + celeste, dorado, rojo, verde, pergamino, wiphala y brillo holográfico.
   'preste-candelaria': {
