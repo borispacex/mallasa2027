@@ -1,6 +1,7 @@
 export type SeccionId =
   | 'portada'
   | 'cuenta'
+  | 'tarjeta'
   | 'invitacion'
   | 'oracion'
   | 'cronograma'
@@ -113,6 +114,14 @@ export interface Evento {
   musica?: string | null
   /** Video cinematográfico de introducción (pantalla completa, sin controles) */
   videoIntro?: { src: string; poster?: string; duracion?: number } | null
+  /** Páginas optimizadas de la invitación física para el visor 3D tipo libro */
+  tarjetaFisica?: {
+    titulo?: string
+    portada: string
+    interiorIzq: string
+    interiorDer: string
+    contraportada: string
+  } | null
   cierre?: { titulo: string; texto?: string; firma?: string }
   og?: { titulo?: string; descripcion?: string; imagen?: string; colorTema?: string }
   secciones: SeccionId[]

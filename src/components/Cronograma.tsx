@@ -22,13 +22,13 @@ export function Cronograma({ evento }: { evento: Evento }) {
     if (!el) return
     gsap.from('.dia-card', {
       opacity: 0,
-      y: 44,
-      rotateX: 12,
+      y: 24,
+      rotateX: 8,
       transformPerspective: 900,
-      duration: 0.75,
+      duration: 0.55,
       ease: 'power3.out',
-      stagger: 0.14,
-      scrollTrigger: { trigger: el, start: 'top 84%', once: true },
+      stagger: 0.08,
+      scrollTrigger: { trigger: el, start: 'top 86%', once: true },
     })
   })
 
@@ -38,19 +38,22 @@ export function Cronograma({ evento }: { evento: Evento }) {
     <Seccion id="cronograma" ancho="max-w-6xl">
       <Cinta subtitulo="Programa oficial">{textos.cronograma.titulo}</Cinta>
 
-      {/* Pestañas segmentadas para móvil */}
+      {/* Pestañas segmentadas para móvil (>= 44px táctil) */}
       <div className="mb-7 flex justify-center lg:hidden">
-        <div role="tablist" className="panel-vidrio inline-flex gap-1 rounded-full p-1.5">
+        <div role="tablist" aria-label="Días del programa" className="panel-vidrio inline-flex gap-1 rounded-full p-1">
           {dias.map((d, i) => (
             <button
               key={d.dia}
+              id={`tab-${d.dia}`}
               role="tab"
+              type="button"
               aria-selected={i === activo}
+              aria-controls={`panel-${d.dia}`}
               onClick={() => setActivo(i)}
-              className={`cursor-pointer rounded-full px-4 py-2 text-xs font-bold tracking-wider uppercase transition ${
+              className={`min-h-11 cursor-pointer rounded-full px-4 text-xs font-bold tracking-wider uppercase transition active:scale-[0.97] ${
                 i === activo
                   ? 'bg-gradient-to-b from-[#fff5be] via-oro to-oro-oscuro text-[#2b1a00] shadow-md'
-                  : 'text-white/80 hover:text-white'
+                  : 'text-white/85'
               }`}
             >
               {diaCorto(d.dia)}
@@ -63,7 +66,13 @@ export function Cronograma({ evento }: { evento: Evento }) {
         {dias.map((d, i) => {
           const numeroDia = Number(d.dia.split('-')[2])
           return (
-            <div key={d.dia} className={`dia-card will-change-transform ${i === activo ? 'block' : 'hidden'} lg:block`}>
+            <div
+              key={d.dia}
+              id={`panel-${d.dia}`}
+              role="tabpanel"
+              aria-labelledby={`tab-${d.dia}`}
+              className={`dia-card will-change-transform ${i === activo ? 'tab-panel-entrar block' : 'hidden'} lg:block`}
+            >
               <article className="panel-vidrio flex h-full flex-col overflow-hidden rounded-3xl">
                 <header className="flex items-center gap-4 border-b border-oro/25 bg-black/20 px-6 py-5">
                   <div className="grid size-14 shrink-0 place-items-center rounded-2xl border border-oro/70 bg-gradient-to-b from-[#fff5be] via-oro to-oro-oscuro font-serif text-3xl font-bold text-[#2b1a00] shadow-lg">
@@ -78,7 +87,7 @@ export function Cronograma({ evento }: { evento: Evento }) {
                 </header>
 
                 <ol className="relative flex-1 space-y-6 px-6 py-6">
-                  <span aria-hidden className="absolute top-9 bottom-9 left-[2.05rem] w-px bg-gradient-to-b from-oro/70 via-oro/30 to-transparent" />
+                  <span aria-hidden className="absolute top-9 bottom-9 left-[1.875rem] w-px bg-gradient-to-b from-oro/75 via-oro/35 to-transparent" />
                   {[...d.actividades]
                     .sort((a, b) => minutos(a.hora) - minutos(b.hora))
                     .map((a, j) => (

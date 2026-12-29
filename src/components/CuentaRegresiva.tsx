@@ -31,19 +31,19 @@ export function CuentaRegresiva({ evento }: { evento: Evento }) {
   ] as const
 
   return (
-    <section id="cuenta" className="relative px-5 py-14 sm:py-20">
+    <section id="cuenta" className="relative overflow-x-clip px-5 py-14 sm:py-20">
       <Aparecer className="mx-auto max-w-3xl text-center">
         {t.ms > 0 ? (
-          <div className="panel-vidrio rounded-3xl px-4 py-8 sm:px-8 sm:py-10">
+          <div className="panel-vidrio rounded-3xl px-3 py-7 sm:px-8 sm:py-10">
             <p className="font-script text-4xl text-oro sm:text-5xl">{textos.cuentaRegresiva.titulo}</p>
             <Ornamento className="mt-2 mb-7" />
             <div className="grid grid-cols-4 divide-x divide-oro/20">
               {unidades.map(([etiqueta, valor]) => (
-                <div key={etiqueta} className="px-1 sm:px-4">
-                  <div className="titulo-oro text-4xl leading-none tabular-nums sm:text-6xl">
+                <div key={etiqueta} className="min-w-0 px-1 sm:px-4">
+                  <div className="titulo-oro text-3xl leading-none tabular-nums sm:text-6xl">
                     {String(valor).padStart(2, '0')}
                   </div>
-                  <div className="mt-2 text-[10px] font-semibold tracking-[0.22em] text-white/75 uppercase sm:text-xs">
+                  <div className="mt-2 truncate text-[10px] font-semibold tracking-[0.12em] text-white/80 uppercase sm:text-xs sm:tracking-[0.22em]">
                     {etiqueta}
                   </div>
                 </div>

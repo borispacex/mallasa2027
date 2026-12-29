@@ -16,23 +16,23 @@ export function Calendario({ evento }: { evento: Evento }) {
   return (
     <Seccion id="calendario" ancho="max-w-3xl" className="text-center">
       <Aparecer>
-        <div className="panel-vidrio rounded-3xl px-6 py-10 sm:px-10">
-          <div className="mx-auto grid size-14 place-items-center rounded-2xl border border-oro/40 bg-oro/15 text-oro">
+        <div className="mx-auto max-w-xl px-4 py-4">
+          <div className="mx-auto grid size-14 place-items-center rounded-2xl border border-oro/45 bg-oro/15 text-oro">
             <Icono nombre="calendario" className="size-7" />
           </div>
           <p className="mt-4 font-script text-4xl text-oro sm:text-5xl">{textos.calendario.titulo}</p>
           <Ornamento className="my-3" />
-          <p className="font-serif text-xl text-white/90 capitalize sm:text-2xl">
+          <p className="font-serif text-xl text-white/95 capitalize sm:text-2xl">
             {fechaLarga(evento.fecha)} · {horaDe(evento.fecha)} hrs.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <a href={enlaceGoogleCalendar(datos)} target="_blank" rel="noopener" className="boton-oro text-sm">
+            <a href={enlaceGoogleCalendar(datos)} target="_blank" rel="noopener" className="boton-oro min-h-11 text-sm">
               <Icono nombre="calendario" className="size-4" /> {textos.calendario.google}
             </a>
             <button
               type="button"
               onClick={() => descargarIcs(datos, evento.slug)}
-              className="boton-borde cursor-pointer text-sm text-white"
+              className="boton-borde min-h-11 cursor-pointer text-sm text-white"
             >
               <Icono nombre="descargar" className="size-4" /> {textos.calendario.archivo}
             </button>
@@ -63,7 +63,7 @@ export function Auspiciadores({ evento }: { evento: Evento }) {
               <div className="min-w-0 flex-1">
                 <h3 className="font-serif text-lg font-bold leading-snug text-white">{x.nombre}</h3>
                 {x.rubro && <p className="mt-0.5 text-sm text-oro/85">{x.rubro}</p>}
-                {x.direccion && <p className="mt-1 text-xs leading-relaxed text-white/65">{x.direccion}</p>}
+                {x.direccion && <p className="mt-1 text-xs leading-relaxed text-white/80">{x.direccion}</p>}
                 {x.telefono && (
                   <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
                     <a

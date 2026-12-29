@@ -37,16 +37,21 @@ export function Sobre({
     setFase((actual) => (actual === 'intro' || actual === 'sobre' ? 'saliendo' : actual))
   }, [])
 
-  // Temporizadores de las diapositivas cinematográficas durante la fase 'intro'
+  // Temporizadores de las diapositivas cinematográficas y tecla Escape durante la fase 'intro'
   useEffect(() => {
     if (fase !== 'intro') return
     const t1 = setTimeout(() => setPaso(1), Math.round(duracionMs * 0.33))
     const t2 = setTimeout(() => setPaso(2), Math.round(duracionMs * 0.66))
     const tFin = setTimeout(terminarIntro, duracionMs)
+    const alTecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') terminarIntro()
+    }
+    window.addEventListener('keydown', alTecla)
     return () => {
       clearTimeout(t1)
       clearTimeout(t2)
       clearTimeout(tFin)
+      window.removeEventListener('keydown', alTecla)
     }
   }, [fase, duracionMs, terminarIntro])
 
@@ -86,6 +91,7 @@ export function Sobre({
           enIntro || saliendo ? 'overflow-hidden' : 'overflow-y-auto'
         } ${saliendo ? (video ? 'intro-saliendo pointer-events-none' : 'sobre-abriendo pointer-events-none') : ''}`}
         role="dialog"
+        aria-modal="true"
         aria-label="Invitación"
       >
         {video ? (
@@ -106,13 +112,17 @@ export function Sobre({
                 enIntro ? 'scale-105' : 'scale-100'
               }`}
             />
-            {/* Velo de color: más oscuro sobre el sobre para legibilidad, más claro durante la presentación */}
+            {/* Velos separados por opacidad pura (GPU-only, sin animar backdrop-filter) */}
             <div
               aria-hidden
-              className={`pointer-events-none fixed inset-0 transition-all duration-1000 ${
-                enIntro
-                  ? 'bg-gradient-to-b from-black/40 via-black/15 to-black/60'
-                  : 'bg-gradient-to-b from-fondo/80 via-fondo/60 to-fondo/90 backdrop-blur-[2px]'
+              className={`pointer-events-none fixed inset-0 bg-gradient-to-b from-fondo/82 via-fondo/60 to-fondo/90 backdrop-blur-[2px] transition-opacity duration-700 ${
+                enIntro ? 'opacity-0' : 'opacity-100'
+              }`}
+            />
+            <div
+              aria-hidden
+              className={`pointer-events-none fixed inset-0 bg-gradient-to-b from-black/40 via-black/15 to-black/60 transition-opacity duration-700 ${
+                enIntro ? 'opacity-100' : 'opacity-0'
               }`}
             />
           </>
@@ -134,7 +144,7 @@ export function Sobre({
               <button
                 type="button"
                 onClick={terminarIntro}
-                className="cursor-pointer rounded-full bg-black/40 px-4 py-1.5 text-xs font-semibold tracking-wider text-white/90 uppercase ring-1 ring-white/30 backdrop-blur-sm transition hover:bg-black/60"
+                className="min-h-11 cursor-pointer rounded-full bg-black/45 px-5 text-xs font-semibold tracking-wider text-white/95 uppercase ring-1 ring-white/30 backdrop-blur-sm transition active:scale-[0.96]"
               >
                 Saltar ›
               </button>
@@ -222,8 +232,8 @@ export function Sobre({
                 )}
                 <p className="mt-1 font-serif text-base italic text-white/85">{evento.lema}</p>
 
-                {/* Etiqueta "Señor(a): ... Presente" refinada */}
-                <div className="mt-5 w-full rounded-2xl border border-oro/45 bg-pergamino/95 px-4 py-3 text-left text-tinta shadow-lg">
+                {/* Etiqueta "Señor(a): ... Presente" con radio anidado concéntrico */}
+                <div className="mt-5 w-full rounded-xl border border-oro/45 bg-pergamino/95 px-4 py-3 text-left text-tinta shadow-lg">
                   <div className="flex items-baseline justify-between">
                     <p className="font-script text-xl text-rojo">{textos.sobre.saludo}</p>
                     <p className="font-script text-lg text-rojo/85">{textos.sobre.presente}</p>

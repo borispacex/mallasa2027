@@ -9,20 +9,29 @@ export function ProgresoScroll() {
     const el = barraRef.current
     if (!el) return
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el,
-        { scaleX: 0 },
-        {
-          scaleX: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: document.documentElement,
-            start: 'top top',
-            end: 'bottom bottom',
-            scrub: 0.25,
+      const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          el,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: document.documentElement, start: 'top top', end: 'bottom bottom', scrub: 0.2 },
           },
-        },
-      )
+        )
+      })
+      mm.add('(prefers-reduced-motion: reduce)', () => {
+        gsap.fromTo(
+          el,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: document.documentElement, start: 'top top', end: 'bottom bottom', scrub: true },
+          },
+        )
+      })
     })
     return () => ctx.revert()
   }, [])
@@ -151,7 +160,7 @@ export function Seccion({
   ancho?: string
 }) {
   return (
-    <section id={id} className={`relative px-5 py-16 sm:px-8 md:py-24 ${className}`}>
+    <section id={id} className={`relative overflow-x-clip px-5 py-16 sm:px-8 md:py-24 ${className}`}>
       <div className={`mx-auto ${ancho}`}>{children}</div>
     </section>
   )

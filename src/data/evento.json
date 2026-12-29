@@ -268,6 +268,13 @@
     "poster": "video/intro-poster.webp",
     "duracion": 8
   },
+  "tarjetaFisica": {
+    "titulo": "Nuestra Invitación",
+    "portada": "img/tarjeta/portada.webp",
+    "interiorIzq": "img/tarjeta/interior-izq.webp",
+    "interiorDer": "img/tarjeta/interior-der.webp",
+    "contraportada": "img/tarjeta/contraportada.webp"
+  },
   "cierre": {
     "titulo": "¡Los esperamos!",
     "texto": "Su presencia engrandecerá nuestra fiesta.",
@@ -291,6 +298,7 @@
     "calendario",
     "agradecimiento",
     "auspiciadores",
+    "tarjeta",
     "cierre"
   ]
 }

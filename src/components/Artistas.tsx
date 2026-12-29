@@ -18,6 +18,7 @@ const iniciales = (n: string) =>
 /** Ventana con el video del grupo. El reproductor se carga solo al abrirla (cuida los datos móviles). */
 function ModalVideo({ artista, cerrar }: { artista: Artista; cerrar: () => void }) {
   const video = enlaceReproductor(artista.enlace!)!
+  const [cargando, setCargando] = useState(true)
 
   useEffect(() => {
     // Silencia la música de fondo para que se escuche el grupo
@@ -40,29 +41,55 @@ function ModalVideo({ artista, cerrar }: { artista: Artista; cerrar: () => void 
       onClick={cerrar}
     >
       <div
-        className={`modal-caja w-full overflow-hidden rounded-3xl bg-fondo shadow-2xl ring-4 ring-oro ${video.vertical ? 'max-w-sm' : 'max-w-3xl'}`}
+        className={`modal-caja w-full overflow-hidden rounded-2xl border border-oro/40 bg-fondo shadow-2xl ${video.vertical ? 'max-w-sm' : 'max-w-3xl'}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 p-4">
+        <div className="flex items-center gap-3 border-b border-oro/20 px-4 py-3">
           <span className="ecualizador" aria-hidden>
             <i />
             <i />
             <i />
             <i />
           </span>
-          <h3 className="flex-1 font-titulo text-xl leading-tight text-oro">{artista.nombre}</h3>
-          <button type="button" aria-label={textos.artistas.cerrar} onClick={cerrar} className="rounded-full bg-white/15 p-2 text-white">
-            <Icono nombre="cerrar" />
+          <h3 className="min-w-0 flex-1 truncate font-serif text-xl font-bold leading-tight text-oro">
+            {artista.nombre}
+          </h3>
+          <button
+            type="button"
+            aria-label={textos.artistas.cerrar}
+            onClick={cerrar}
+            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-white/10 text-white transition active:scale-[0.96]"
+          >
+            <Icono nombre="cerrar" className="size-5" />
           </button>
         </div>
-        <iframe
-          title={artista.nombre}
-          src={video.src}
-          allow="autoplay; encrypted-media; fullscreen"
-          allowFullScreen
-          className={`block w-full border-0 bg-black ${video.vertical ? 'h-[70vh]' : 'aspect-video'}`}
-        />
-        <a href={artista.enlace} target="_blank" rel="noopener" className="block p-3 text-center text-sm text-white/80 underline">
+        <div className="relative bg-black">
+          {cargando && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-fondo/90 text-xs font-medium tracking-widest text-oro/85 uppercase">
+              <span className="ecualizador" aria-hidden>
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+              <span>Cargando video…</span>
+            </div>
+          )}
+          <iframe
+            title={artista.nombre}
+            src={video.src}
+            allow="autoplay; encrypted-media; fullscreen"
+            allowFullScreen
+            onLoad={() => setCargando(false)}
+            className={`block w-full border-0 bg-black ${video.vertical ? 'h-[70dvh]' : 'aspect-video'}`}
+          />
+        </div>
+        <a
+          href={artista.enlace}
+          target="_blank"
+          rel="noopener"
+          className="block min-h-11 p-3 text-center text-sm text-white/85 underline underline-offset-4"
+        >
           {textos.artistas.abrirFuera}
         </a>
       </div>
@@ -81,14 +108,14 @@ export function Artistas({ evento }: { evento: Evento }) {
     if (!el) return
     gsap.from('.artista-card', {
       opacity: 0,
-      y: 48,
-      rotateX: 16,
-      scale: 0.92,
+      y: 22,
+      rotateX: 10,
+      scale: 0.96,
       transformPerspective: 900,
-      duration: 0.75,
+      duration: 0.52,
       ease: 'power3.out',
-      stagger: 0.08,
-      scrollTrigger: { trigger: el, start: 'top 84%', once: true },
+      stagger: 0.05,
+      scrollTrigger: { trigger: el, start: 'top 86%', once: true },
     })
   })
 
@@ -106,9 +133,9 @@ export function Artistas({ evento }: { evento: Evento }) {
             <div key={i} className="artista-card will-change-transform">
               <Tarjeta3D className="relative rounded-3xl">
                 <article
-                  className={`afiche brillo group relative aspect-[3/4] overflow-hidden rounded-3xl ${
+                  className={`afiche group relative aspect-[3/4] overflow-hidden rounded-3xl ${
                     art.recorte
-                      ? 'bg-[radial-gradient(circle_at_50%_36%,rgb(247_208_96/0.32),var(--c-fondo2)_58%,var(--c-fondo))]'
+                      ? 'bg-[radial-gradient(circle_at_50%_36%,rgb(255_212_59/0.3),var(--c-fondo2)_58%,var(--c-fondo))]'
                       : 'bg-fondo'
                   }`}
                 >
@@ -119,8 +146,8 @@ export function Artistas({ evento }: { evento: Evento }) {
                       loading="lazy"
                       className={
                         art.recorte
-                          ? 'size-full object-contain p-3 drop-shadow-[0_12px_22px_rgba(0,0,0,0.55)] transition duration-500 group-hover:scale-105 sm:p-4'
-                          : 'size-full object-cover transition duration-700 group-hover:scale-105'
+                          ? 'size-full object-contain p-3 drop-shadow-[0_12px_22px_rgba(0,0,0,0.5)] transition-transform duration-300 [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 sm:p-4'
+                          : 'size-full object-cover transition-transform duration-300 [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105'
                       }
                     />
                   ) : (
@@ -158,7 +185,7 @@ export function Artistas({ evento }: { evento: Evento }) {
                           : 'absolute inset-0 z-20 flex cursor-pointer items-center justify-center'
                       }
                     >
-                      <span className={art.recorte ? 'boton-play !size-10 !text-sm sm:!size-11 sm:!text-base' : 'boton-play'}>
+                      <span className={art.recorte ? 'boton-play !size-11 !text-sm' : 'boton-play'}>
                         ▶
                       </span>
                     </button>

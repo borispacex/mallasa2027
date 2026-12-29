@@ -13,14 +13,14 @@ export function Localidad({ evento }: { evento: Evento }) {
     if (!el) return
     gsap.from('.foto-localidad', {
       opacity: 0,
-      y: 44,
-      rotateX: 12,
-      scale: 0.94,
+      y: 24,
+      rotateX: 8,
+      scale: 0.96,
       transformPerspective: 900,
-      duration: 0.75,
+      duration: 0.55,
       ease: 'power3.out',
-      stagger: 0.12,
-      scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+      stagger: 0.08,
+      scrollTrigger: { trigger: el, start: 'top 86%', once: true },
     })
   })
 
@@ -39,7 +39,7 @@ export function Localidad({ evento }: { evento: Evento }) {
                   src={f.src}
                   alt={f.pie}
                   loading="lazy"
-                  className="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-105"
+                  className="aspect-[4/3] w-full object-cover transition-transform duration-300 [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105"
                 />
                 <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-5 pt-10 pb-4 text-white">
                   <span className="font-serif text-lg font-semibold">{f.pie}</span>

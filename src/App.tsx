@@ -9,6 +9,7 @@ import { Musica } from './components/Musica'
 import { Navegacion } from './components/Navegacion'
 import { Portada } from './components/Portada'
 import { CuentaRegresiva } from './components/CuentaRegresiva'
+import { TarjetaLibro } from './components/TarjetaLibro'
 import { Agradecimiento, Cierre, Invitacion, Oracion, Recomendaciones } from './components/Textos'
 import { Cronograma } from './components/Cronograma'
 import { Lugares } from './components/Lugares'
@@ -36,7 +37,10 @@ export default function App() {
   const audio = useRef<HTMLAudioElement>(null)
 
   const abrir = () => {
-    audio.current?.play().catch(() => {
+    const a = audio.current
+    if (!a) return
+    a.volume = 0.4
+    a.play().catch(() => {
       /* sin archivo de música o el navegador lo bloqueó: se sigue sin audio */
     })
   }
@@ -44,6 +48,7 @@ export default function App() {
   const secciones: Record<SeccionId, ReactNode> = {
     portada: <Portada evento={evento} invitado={invitado} />,
     cuenta: <CuentaRegresiva evento={evento} />,
+    tarjeta: <TarjetaLibro evento={evento} />,
     invitacion: <Invitacion evento={evento} />,
     oracion: <Oracion evento={evento} />,
     cronograma: <Cronograma evento={evento} />,
@@ -66,12 +71,12 @@ export default function App() {
       {evento.musica && <audio ref={audio} src={evento.musica} loop preload="auto" />}
       <Sobre evento={evento} invitado={invitado} alAbrir={abrir} />
       <Navegacion evento={evento} />
-      <main>
+      <main className="overflow-x-clip">
         {evento.secciones.map((id) => (
           <div key={id}>{secciones[id]}</div>
         ))}
       </main>
-      <footer className="pb-24 text-center text-xs text-white/60">
+      <footer className="overflow-x-clip pb-24 text-center text-xs text-white/80">
         <FranjaWiphala className="mb-6" />
         {evento.fraternidad?.nombre} · {evento.localidad} · {evento.anio}
       </footer>

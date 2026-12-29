@@ -9,6 +9,7 @@ import textos from '../data/textos.json'
 function TarjetaLugar({ lugar }: { lugar: Lugar }) {
   // El mapa embebido se carga solo si el invitado lo pide (cuida datos móviles).
   const [mapa, setMapa] = useState(false)
+  const [cargandoMapa, setCargandoMapa] = useState(true)
   return (
     <article className="panel-vidrio flex h-full flex-col overflow-hidden rounded-3xl text-white">
       {lugar.imagen ? (
@@ -17,7 +18,7 @@ function TarjetaLugar({ lugar }: { lugar: Lugar }) {
             src={lugar.imagen}
             alt={lugar.nombre}
             loading="lazy"
-            className="size-full object-cover transition duration-700 hover:scale-105"
+            className="size-full object-cover transition-transform duration-300 [@media(hover:hover)_and_(pointer:fine)]:hover:scale-105"
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-fondo/90 via-transparent to-transparent" />
           <span className="absolute bottom-3 left-5 rounded-full border border-oro/50 bg-fondo/80 px-3 py-0.5 text-[11px] font-bold tracking-[0.2em] text-oro uppercase backdrop-blur">
@@ -51,13 +52,21 @@ function TarjetaLugar({ lugar }: { lugar: Lugar }) {
         </div>
 
         {mapa && (
-          <iframe
-            title={`Mapa de ${lugar.nombre}`}
-            src={enlaceMapaEmbebido(lugar.direccion)}
-            className="mt-4 aspect-video w-full rounded-2xl border border-oro/25"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
+          <div className="relative mt-4 aspect-video w-full overflow-hidden rounded-2xl border border-oro/25 bg-fondo/80">
+            {cargandoMapa && (
+              <div className="absolute inset-0 flex items-center justify-center text-xs font-semibold tracking-widest text-oro/85 uppercase">
+                Cargando mapa…
+              </div>
+            )}
+            <iframe
+              title={`Mapa de ${lugar.nombre}`}
+              src={enlaceMapaEmbebido(lugar.direccion)}
+              onLoad={() => setCargandoMapa(false)}
+              className="size-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
         )}
 
         <div className="mt-auto flex flex-wrap gap-2.5 pt-6">
@@ -87,14 +96,14 @@ export function Lugares({ evento }: { evento: Evento }) {
     if (!el) return
     gsap.from('.lugar-card', {
       opacity: 0,
-      y: 44,
-      rotateX: 12,
-      scale: 0.95,
+      y: 24,
+      rotateX: 8,
+      scale: 0.96,
       transformPerspective: 900,
-      duration: 0.75,
+      duration: 0.55,
       ease: 'power3.out',
-      stagger: 0.12,
-      scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+      stagger: 0.08,
+      scrollTrigger: { trigger: el, start: 'top 86%', once: true },
     })
   })
 
