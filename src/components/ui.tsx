@@ -135,11 +135,13 @@ export function Ornamento({ className = '' }: { className?: string }) {
 /** Título de sección ceremonial con tipografía caligráfica dorada y ornamento. */
 export function Cinta({ children, subtitulo }: { children: ReactNode; subtitulo?: string }) {
   return (
-    <div className="mb-10 text-center sm:mb-12">
+    <div className="mb-7 px-1 text-center sm:mb-11">
       {subtitulo && (
-        <p className="mb-2 text-[11px] font-semibold tracking-[0.28em] text-oro/85 uppercase">{subtitulo}</p>
+        <p className="mb-1.5 text-[10px] font-semibold tracking-[0.22em] text-oro/85 uppercase sm:mb-2 sm:text-[11px] sm:tracking-[0.28em]">
+          {subtitulo}
+        </p>
       )}
-      <h2 className="font-script text-[clamp(2.5rem,8.5vw,4.2rem)] leading-tight text-oro drop-shadow-[0_4px_14px_rgba(0,0,0,0.45)]">
+      <h2 className="font-script text-[clamp(2rem,7.2vw,3.9rem)] leading-[1.12] text-oro drop-shadow-[0_4px_14px_rgba(0,0,0,0.45)]">
         {children}
       </h2>
       <Ornamento className="mt-2" />
@@ -147,7 +149,7 @@ export function Cinta({ children, subtitulo }: { children: ReactNode; subtitulo?
   )
 }
 
-/** Contenedor estándar de cada sección. `ancho` controla el máximo en desktop. */
+/** Contenedor estándar simétrico de cada sección. */
 export function Seccion({
   id,
   children,
@@ -160,7 +162,7 @@ export function Seccion({
   ancho?: string
 }) {
   return (
-    <section id={id} className={`relative overflow-x-clip py-12 pr-8 pl-4 sm:px-8 md:py-20 ${className}`}>
+    <section id={id} className={`relative overflow-x-clip px-5 py-11 sm:px-8 md:py-18 ${className}`}>
       <div className={`mx-auto ${ancho}`}>{children}</div>
     </section>
   )

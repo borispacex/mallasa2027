@@ -11,18 +11,20 @@ function Pergamino({ children, titulo }: { children: React.ReactNode; titulo?: s
     <div className="escena-3d">
       <div
         ref={ref}
-        className="pergamino mx-auto max-w-2xl px-5 py-8 text-center sm:px-14 sm:py-14"
+        className="pergamino mx-auto max-w-2xl px-5 py-7 text-center sm:px-14 sm:py-13"
       >
-        <div className="mb-5 flex items-center justify-center gap-3 text-oro-oscuro" aria-hidden>
+        <div className="mb-4 flex items-center justify-center gap-3 text-oro-oscuro sm:mb-5" aria-hidden>
           <span className="h-px w-10 bg-oro-oscuro/45 sm:w-16" />
           <span className="text-xs">✦</span>
           <span className="h-px w-10 bg-oro-oscuro/45 sm:w-16" />
         </div>
         {titulo && (
-          <h2 className="mb-6 font-script text-4xl leading-snug text-rojo sm:text-5xl">{titulo}</h2>
+          <h2 className="mb-4 font-script text-[clamp(1.85rem,7vw,3.1rem)] leading-snug text-rojo sm:mb-6">
+            {titulo}
+          </h2>
         )}
         {children}
-        <div className="mt-7 flex items-center justify-center gap-3 text-oro-oscuro" aria-hidden>
+        <div className="mt-5 flex items-center justify-center gap-3 text-oro-oscuro sm:mt-7" aria-hidden>
           <span className="h-px w-10 bg-oro-oscuro/45 sm:w-16" />
           <span className="text-xs">✦</span>
           <span className="h-px w-10 bg-oro-oscuro/45 sm:w-16" />
@@ -36,14 +38,14 @@ export function Invitacion({ evento }: { evento: Evento }) {
   return (
     <Seccion id="invitacion" ancho="max-w-3xl">
       <Pergamino>
-        <p className="font-script text-4xl text-rojo sm:text-5xl">{evento.anfitriones.titulo}</p>
-        <p className="mt-2 font-serif text-xl font-bold tracking-wide text-tinta sm:text-2xl">
+        <p className="font-script text-[clamp(1.85rem,7vw,3.1rem)] text-rojo">{evento.anfitriones.titulo}</p>
+        <p className="mt-1.5 font-serif text-lg font-bold tracking-wide text-tinta sm:mt-2 sm:text-2xl">
           {evento.anfitriones.nombres.join(' y ')}
         </p>
         {evento.anfitriones.subtitulo && (
-          <p className="mt-0.5 font-serif text-lg font-semibold italic text-rojo">{evento.anfitriones.subtitulo}</p>
+          <p className="mt-0.5 font-serif text-base font-semibold italic text-rojo sm:text-lg">{evento.anfitriones.subtitulo}</p>
         )}
-        <div className="mt-6 space-y-4 font-serif text-lg leading-relaxed text-tinta/90 sm:mt-7 sm:text-[1.4rem]">
+        <div className="mt-5 space-y-3.5 font-serif text-[16.5px] leading-[1.62] text-tinta/90 sm:mt-7 sm:space-y-4 sm:text-[1.35rem]">
           {evento.textoInvitacion.map((p, i) => (
             <p key={i}>{p}</p>
           ))}
@@ -58,7 +60,7 @@ export function Oracion({ evento }: { evento: Evento }) {
   return (
     <Seccion id="oracion" ancho="max-w-3xl">
       <Pergamino titulo={evento.oracion.titulo}>
-        <div className="space-y-4 font-serif text-lg leading-relaxed text-tinta/90 italic sm:text-[1.3rem]">
+        <div className="space-y-3.5 font-serif text-[16px] leading-[1.65] text-tinta/90 italic sm:space-y-4 sm:text-[1.28rem]">
           {evento.oracion.parrafos.map((p, i) => (
             <p key={i}>{p}</p>
           ))}
@@ -73,7 +75,7 @@ export function Agradecimiento({ evento }: { evento: Evento }) {
   return (
     <Seccion id="agradecimiento" ancho="max-w-3xl">
       <Pergamino titulo={evento.agradecimiento.titulo}>
-        <div className="space-y-4 font-serif text-lg leading-relaxed text-tinta/90 sm:text-[1.3rem]">
+        <div className="space-y-3.5 font-serif text-[16px] leading-[1.65] text-tinta/90 sm:space-y-4 sm:text-[1.28rem]">
           {evento.agradecimiento.parrafos.map((p, i) => (
             <p key={i}>{p}</p>
           ))}
@@ -109,10 +111,10 @@ export function Cierre({ evento }: { evento: Evento }) {
     <Seccion id="cierre" ancho="max-w-3xl" className="text-center">
       {evento.recibientes && (
         <Aparecer>
-          <div className="panel-vidrio mx-auto max-w-xl rounded-3xl px-6 py-8">
-            <p className="font-script text-4xl text-oro sm:text-5xl">{evento.recibientes.titulo}</p>
-            <Ornamento className="my-3" />
-            <div className="space-y-1 font-serif text-2xl font-bold text-white sm:text-3xl">
+          <div className="panel-vidrio mx-auto max-w-xl rounded-3xl px-5 py-6 sm:px-6 sm:py-8">
+            <p className="font-script text-[clamp(1.9rem,7vw,3rem)] text-oro">{evento.recibientes.titulo}</p>
+            <Ornamento className="my-2.5 sm:my-3" />
+            <div className="space-y-1 font-serif text-xl font-bold text-white sm:text-3xl">
               {evento.recibientes.nombres.map((n) => (
                 <p key={n}>{n}</p>
               ))}
@@ -122,10 +124,10 @@ export function Cierre({ evento }: { evento: Evento }) {
       )}
       {c && (
         <Aparecer retraso={150}>
-          <p className="titulo-festivo mt-14 text-[clamp(2.8rem,10vw,5rem)]">{c.titulo}</p>
-          {c.texto && <p className="mt-4 font-serif text-2xl text-white/90 italic">{c.texto}</p>}
+          <p className="titulo-festivo mt-10 text-[clamp(2.2rem,9vw,4.6rem)] sm:mt-14">{c.titulo}</p>
+          {c.texto && <p className="mt-3 font-serif text-lg text-white/90 italic sm:mt-4 sm:text-2xl">{c.texto}</p>}
           {c.firma && (
-            <p className="mt-6 text-xs font-semibold tracking-[0.28em] text-oro/80 uppercase">{c.firma}</p>
+            <p className="mt-5 text-[11px] font-semibold tracking-[0.24em] text-oro/80 uppercase sm:mt-6 sm:text-xs sm:tracking-[0.28em]">{c.firma}</p>
           )}
         </Aparecer>
       )}

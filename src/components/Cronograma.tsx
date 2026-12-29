@@ -90,31 +90,31 @@ export function Cronograma({ evento }: { evento: Evento }) {
               className={`${i === activo ? 'tab-panel-entrar block' : 'hidden'} lg:block`}
             >
               <article className="panel-vidrio flex h-full flex-col overflow-hidden rounded-3xl">
-                <header className="flex items-center gap-3.5 border-b border-oro/25 bg-black/20 px-5 py-4 sm:gap-4 sm:px-6 sm:py-5">
-                  <div className="grid size-12 shrink-0 place-items-center rounded-2xl border border-oro/70 bg-gradient-to-b from-[#fff5be] via-oro to-oro-oscuro font-serif text-2xl font-bold text-[#2b1a00] shadow-lg sm:size-14 sm:text-3xl">
+                <header className="flex items-center gap-3 border-b border-oro/25 bg-black/20 px-4 py-4 sm:gap-4 sm:px-6 sm:py-5">
+                  <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-oro/70 bg-gradient-to-b from-[#fff5be] via-oro to-oro-oscuro font-serif text-2xl font-bold text-[#2b1a00] shadow-lg sm:size-14 sm:rounded-2xl sm:text-3xl">
                     {numeroDia}
                   </div>
                   <div className="min-w-0">
                     {d.titulo && (
-                      <p className="text-[10px] font-bold tracking-[0.22em] text-oro uppercase sm:text-[11px]">
+                      <p className="text-[10px] font-bold tracking-[0.2em] text-oro uppercase sm:text-[11px] sm:tracking-[0.24em]">
                         {d.titulo}
                       </p>
                     )}
-                    <p className="font-serif text-lg font-bold leading-tight text-white capitalize sm:text-2xl">
+                    <p className="font-serif text-[17px] font-bold leading-tight text-white capitalize sm:text-2xl">
                       {diaLargo(d.dia)}
                     </p>
                   </div>
                 </header>
 
-                <ol className="relative flex-1 space-y-5 px-5 py-5 sm:space-y-6 sm:px-6 sm:py-6">
+                <ol className="relative flex-1 space-y-5 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-6">
                   <span
                     aria-hidden
-                    className="absolute top-8 bottom-8 left-[1.625rem] w-px bg-gradient-to-b from-oro/75 via-oro/35 to-transparent sm:top-9 sm:bottom-9 sm:left-[1.875rem]"
+                    className="absolute top-8 bottom-8 left-[1.375rem] w-px bg-gradient-to-b from-oro/75 via-oro/35 to-transparent sm:top-9 sm:bottom-9 sm:left-[1.875rem]"
                   />
                   {[...d.actividades]
                     .sort((a, b) => minutos(a.hora) - minutos(b.hora))
                     .map((a, j) => (
-                      <li key={j} className="relative flex gap-3.5 sm:gap-4">
+                      <li key={j} className="relative flex gap-3 sm:gap-4">
                         <span
                           aria-hidden
                           className="relative z-10 mt-1.5 size-3 shrink-0 rounded-full bg-oro shadow-[0_0_10px_var(--c-oro)] ring-4 ring-fondo"
@@ -123,11 +123,11 @@ export function Cronograma({ evento }: { evento: Evento }) {
                           <span className="inline-block rounded-md border border-oro/40 bg-oro/15 px-2 py-0.5 text-[11px] font-bold tracking-wider text-oro tabular-nums sm:text-xs">
                             {a.hora} hrs.
                           </span>
-                          <p className="mt-1.5 text-sm leading-relaxed font-medium text-white/95 sm:text-[15px] sm:leading-snug">
+                          <p className="mt-1.5 text-[14px] leading-relaxed font-medium text-white/95 sm:text-[15px] sm:leading-snug">
                             {a.actividad}
                           </p>
                           {a.lugar && (
-                            <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-oro/85">
+                            <p className="mt-1 inline-flex max-w-full items-center gap-1.5 text-[11.5px] font-medium text-oro/85 sm:text-xs">
                               <Icono nombre="ubicacion" className="size-3.5 shrink-0" />
                               <span className="truncate">{nombreLugar(a.lugar)}</span>
                             </p>

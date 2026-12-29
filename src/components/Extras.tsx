@@ -23,19 +23,19 @@ export function Calendario({ evento }: { evento: Evento }) {
           <div className="mx-auto grid size-14 place-items-center rounded-2xl border border-oro/45 bg-oro/15 text-oro">
             <Icono nombre="calendario" className="size-7" />
           </div>
-          <p className="mt-4 font-script text-4xl text-oro sm:text-5xl">{textos.calendario.titulo}</p>
-          <Ornamento className="my-3" />
-          <p className="font-serif text-xl text-white/95 capitalize sm:text-2xl">
+          <p className="mt-3.5 font-script text-[clamp(2rem,7.2vw,3.1rem)] text-oro">{textos.calendario.titulo}</p>
+          <Ornamento className="my-2.5 sm:my-3" />
+          <p className="font-serif text-lg text-white/95 capitalize sm:text-2xl">
             {fechaLarga(evento.fecha)} · {horaDe(evento.fecha)} hrs.
           </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <a href={enlaceGoogleCalendar(datos)} target="_blank" rel="noopener" className="boton-oro min-h-11 text-sm">
+          <div className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:mt-7 sm:flex-row sm:gap-3">
+            <a href={enlaceGoogleCalendar(datos)} target="_blank" rel="noopener" className="boton-oro min-h-11 w-full max-w-xs text-sm sm:w-auto">
               <Icono nombre="calendario" className="size-4" /> {textos.calendario.google}
             </a>
             <button
               type="button"
               onClick={() => descargarIcs(datos, evento.slug)}
-              className="boton-borde min-h-11 cursor-pointer text-sm text-white"
+              className="boton-borde min-h-11 w-full max-w-xs cursor-pointer text-sm text-white sm:w-auto"
             >
               <Icono nombre="descargar" className="size-4" /> {textos.calendario.archivo}
             </button>
@@ -70,7 +70,7 @@ export function Auspiciadores({ evento }: { evento: Evento }) {
   return (
     <Seccion id="auspiciadores" ancho="max-w-6xl">
       <Cinta subtitulo="Producción">{a.titulo}</Cinta>
-      <div ref={gridRef} className="escena-3d grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div ref={gridRef} className="escena-3d grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
         {a.lista.map((x, i) => (
           <div key={i} className="servicio-card h-full">
             <Tarjeta3D className="relative h-full rounded-2xl">
@@ -90,7 +90,7 @@ export function Auspiciadores({ evento }: { evento: Evento }) {
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-fondo/75 via-transparent to-transparent" />
                     {x.categoria && (
-                      <span className="absolute bottom-2 left-2.5 rounded-full border border-oro/50 bg-fondo/90 px-2 py-0.5 text-[9px] font-bold tracking-[0.16em] text-oro uppercase backdrop-blur-sm sm:text-[10px]">
+                      <span className="absolute bottom-1.5 left-2 rounded-full border border-oro/50 bg-fondo/90 px-2 py-0.5 text-[8.5px] font-bold tracking-[0.14em] text-oro uppercase backdrop-blur-sm sm:bottom-2 sm:left-2.5 sm:text-[10px]">
                         {x.categoria}
                       </span>
                     )}
@@ -99,25 +99,25 @@ export function Auspiciadores({ evento }: { evento: Evento }) {
                   <div className="h-1 bg-gradient-to-r from-oro-oscuro via-oro to-oro-oscuro" />
                 )}
 
-                <div className="flex flex-1 flex-col p-3 text-center sm:p-4">
-                  <h3 className="font-serif text-base font-bold leading-tight text-white sm:text-lg">{x.nombre}</h3>
-                  {x.rubro && <p className="mt-1 text-[11px] leading-snug text-white/80 sm:text-xs">{x.rubro}</p>}
+                <div className="flex flex-1 flex-col p-2.5 text-center sm:p-4">
+                  <h3 className="font-serif text-[14.5px] font-bold leading-tight text-white sm:text-lg">{x.nombre}</h3>
+                  {x.rubro && <p className="mt-1 text-[10.5px] leading-snug text-white/80 sm:text-xs">{x.rubro}</p>}
                   {x.telefono && (
-                    <div className="mt-auto flex items-center justify-center gap-1.5 pt-3">
+                    <div className="mt-auto flex items-center justify-center gap-1.5 pt-2.5 sm:pt-3">
                       <a
                         href={`tel:+${x.telefono.replace(/\D/g, '')}`}
                         aria-label={`Llamar a ${x.nombre}`}
-                        className="boton-borde grid size-9 !p-0 text-white sm:size-10"
+                        className="boton-borde grid size-9 shrink-0 !p-0 text-white sm:size-10"
                       >
-                        <Icono nombre="telefono" className="size-4" />
+                        <Icono nombre="telefono" className="size-3.5 sm:size-4" />
                       </a>
                       <a
                         href={enlaceWhatsapp(x.telefono, textos.auspiciadores.mensaje)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="boton-oro min-h-9 !py-1.5 !px-3 text-[11px] sm:min-h-10 sm:text-xs"
+                        className="boton-oro min-h-9 !py-1.5 !px-2.5 text-[10.5px] sm:min-h-10 sm:!px-3 sm:text-xs"
                       >
-                        <Icono nombre="whatsapp" className="size-3.5" /> {textos.auspiciadores.whatsapp}
+                        <Icono nombre="whatsapp" className="size-3.5 shrink-0" /> <span>{textos.auspiciadores.whatsapp}</span>
                       </a>
                     </div>
                   )}

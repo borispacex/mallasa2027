@@ -118,10 +118,44 @@ body.bloqueado {
   position: absolute;
   z-index: 25;
   pointer-events: none;
-  font-size: 0.95rem;
+  font-size: 1rem;
+  color: #fff9d6;
+  text-shadow: 0 0 14px var(--c-oro), 0 0 24px rgb(255 212 59 / 0.8);
+  animation: titilar 2.6s ease-in-out infinite;
+}
+.chispa-altar-punto,
+.chispa-altar-estrella {
+  position: absolute;
+  bottom: 4%;
+  animation-name: chispa-subir;
+  animation-timing-function: ease-out;
+  animation-iteration-count: infinite;
+}
+.chispa-altar-punto {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffef0 0%, var(--c-oro) 60%, transparent 100%);
+  box-shadow: 0 0 10px rgb(255 218 75 / 0.9);
+}
+.chispa-altar-estrella {
+  font-size: 0.72rem;
   color: #fff6c2;
-  text-shadow: 0 0 12px var(--c-oro);
-  animation: titilar 2.8s ease-in-out infinite;
+  text-shadow: 0 0 10px var(--c-oro);
+}
+@keyframes chispa-subir {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.5);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--deriva, 0px), -260px, 0) scale(1.15);
+  }
 }
 @keyframes titilar {
   0%,
@@ -168,26 +202,115 @@ body.bloqueado {
   opacity: 0.92;
 }
 
-/* ---------- Luces de escenario sutiles en tarjetas de artistas ---------- */
-.escenario-vivo::before {
-  content: '';
-  position: absolute;
-  inset: -20%;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 60% 40% at 20% 0%, rgb(255 232 130 / 0.32), transparent 65%),
-    radial-gradient(ellipse 60% 40% at 80% 0%, rgb(90 255 160 / 0.22), transparent 65%);
-  animation: pulso-escenario 5.5s ease-in-out infinite alternate;
+/* ---------- Escenario animado de fiesta patronal detrás de cada artista ---------- */
+.escenario-camara {
+  animation: camara-concierto 11s ease-in-out infinite alternate;
 }
-@keyframes pulso-escenario {
+.escenario-camara-inv {
+  animation-direction: alternate-reverse;
+}
+@keyframes camara-concierto {
   from {
-    opacity: 0.55;
-    transform: translate3d(-4%, 0, 0);
+    transform: scale(1.03) translate3d(-1.8%, 0%, 0);
+  }
+  to {
+    transform: scale(1.13) translate3d(1.8%, -1.5%, 0);
+  }
+}
+.haz-escenario {
+  position: absolute;
+  top: -15%;
+  width: 75%;
+  height: 135%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  filter: blur(8px);
+  animation: barrer-haz var(--dur, 5s) ease-in-out var(--del, 0s) infinite alternate;
+}
+.haz-izq {
+  left: -10%;
+  transform-origin: 15% 0%;
+  background: linear-gradient(180deg, var(--haz-a), transparent 78%);
+  clip-path: polygon(10% 0%, 28% 0%, 100% 100%, 20% 100%);
+}
+.haz-der {
+  right: -10%;
+  transform-origin: 85% 0%;
+  background: linear-gradient(180deg, var(--haz-b), transparent 78%);
+  clip-path: polygon(72% 0%, 90% 0%, 80% 100%, 0% 100%);
+  animation-direction: alternate-reverse;
+}
+@keyframes barrer-haz {
+  from {
+    transform: rotate(-16deg) scaleY(0.95);
+    opacity: 0.65;
+  }
+  to {
+    transform: rotate(16deg) scaleY(1.05);
+    opacity: 1;
+  }
+}
+.foco-top {
+  position: absolute;
+  top: -6px;
+  width: 34%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffef2 0%, var(--haz-a) 40%, transparent 72%);
+  mix-blend-mode: screen;
+  animation: pulso-foco 2.8s ease-in-out infinite alternate;
+}
+@keyframes pulso-foco {
+  from {
+    opacity: 0.6;
+    transform: scale(0.92);
   }
   to {
     opacity: 1;
-    transform: translate3d(4%, 0, 0);
+    transform: scale(1.1);
+  }
+}
+.bokeh-fiesta {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbe8 0%, var(--bokeh) 45%, transparent 75%);
+  mix-blend-mode: screen;
+  animation: latir-bokeh 3.4s ease-in-out infinite alternate;
+}
+@keyframes latir-bokeh {
+  from {
+    opacity: 0.18;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0.62;
+    transform: scale(1.25);
+  }
+}
+.chispa-escenario {
+  position: absolute;
+  bottom: 18%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fffbe6;
+  box-shadow: 0 0 8px var(--bokeh);
+  animation: subir-chispa-escenario 4s linear infinite;
+}
+@keyframes subir-chispa-escenario {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.5);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(12px, -130px, 0) scale(1.1);
   }
 }
 
@@ -726,10 +849,15 @@ button:active > .boton-play {
   .tab-panel-entrar,
   .resplandor-pulso,
   .estrella-corona,
-  .escenario-vivo::before {
+  .escenario-camara,
+  .haz-escenario,
+  .foco-top,
+  .bokeh-fiesta,
+  .chispa-escenario {
     animation: none;
   }
-  .luz-festiva {
+  .luz-festiva,
+  .chispas-altar {
     display: none;
   }
   .libro-cuerpo,

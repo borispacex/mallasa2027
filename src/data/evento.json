@@ -213,7 +213,8 @@
         "nombre": "Banda Orquesta Internacional Verdaderos Mayas Renacer",
         "tipo": "Banda",
         "enlace": "https://youtu.be/ZcU88-uHb7o",
-        "imagen": "img/grupos/mayas.jpg"
+        "imagen": "img/grupos/mayas.webp",
+        "recorte": true
       }
     ]
   },
@@ -280,9 +281,9 @@
     "firma": "Mallasa, febrero de 2027"
   },
   "og": {
-    "titulo": "Preste Virgen de Candelaria 2027 · Mallasa",
-    "descripcion": "Con fe y devoción, José Aurelio Vargas Fernández, Reyna Isabel Paucara de Vargas e hijos le invitan a la Gran Fiesta en honor a la Virgen de Candelaria.",
-    "imagen": "og-v3.jpg",
+    "titulo": "Virgen de Candelaria 2027 · Mallasa | Invitación Oficial",
+    "descripcion": "✨ Con fe y devoción a la Virgen de Candelaria · Cullaguada Antigua Porvenir de Mallasa «Directo al Triunfo». Prestes 2027: José Aurelio Vargas Fernández, Reyna Isabel Paucara de Vargas e hijos. 📅 1, 2 y 3 de febrero · Misa 11:30 a. m. en Mallasa, La Paz. 🎶 ¡Abre tu invitación digital con música, cronograma y cartelera completa!",
+    "imagen": "og-v4.jpg",
     "colorTema": "#064420"
   },
   "secciones": [

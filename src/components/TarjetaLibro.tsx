@@ -259,7 +259,7 @@ export function TarjetaLibro({ evento }: { evento: Evento }) {
         </div>
 
         {/* Pista breve contextual */}
-        <p className="mt-2 text-center text-xs font-medium tracking-wide text-white/80 sm:text-sm">
+        <p className="mt-2 max-w-xs text-center text-[11px] leading-snug font-medium tracking-wide text-white/80 sm:max-w-none sm:text-sm">
           {PASOS[vista].pista}
         </p>
 
@@ -267,7 +267,7 @@ export function TarjetaLibro({ evento }: { evento: Evento }) {
         <div
           role="tablist"
           aria-label="Páginas de la tarjeta"
-          className="panel-vidrio mt-4 grid w-full max-w-sm grid-cols-3 gap-1 rounded-full p-1"
+          className="panel-vidrio mt-3.5 grid w-full max-w-sm grid-cols-3 gap-1 rounded-full p-1 sm:mt-4"
         >
           {PASOS.map((p) => (
             <button
@@ -276,7 +276,7 @@ export function TarjetaLibro({ evento }: { evento: Evento }) {
               type="button"
               aria-selected={vista === p.id}
               onClick={() => irA(p.id)}
-              className={`min-h-11 cursor-pointer rounded-full px-2 text-[11px] font-bold tracking-wider uppercase transition active:scale-[0.97] sm:text-xs ${
+              className={`min-h-11 cursor-pointer rounded-full px-1.5 text-[10px] font-bold tracking-wider uppercase transition active:scale-[0.97] sm:px-2 sm:text-xs ${
                 vista === p.id
                   ? 'bg-gradient-to-b from-[#fff5be] via-oro to-oro-oscuro text-[#2b1a00] shadow'
                   : 'text-white/85'

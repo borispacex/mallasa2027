@@ -3,13 +3,19 @@ import type { Evento, Lugar } from '../types'
 import { diaLargo } from '../lib/fecha'
 import { enlaceMapaEmbebido, enlaceMaps } from '../lib/enlaces'
 import { useRevelar3D } from '../lib/animacion'
-import { Cinta, Icono, Seccion, Tarjeta3D } from './ui'
+import { Cinta, Icono, Seccion } from './ui'
 import textos from '../data/textos.json'
 
 function TarjetaLugar({ lugar }: { lugar: Lugar }) {
   // El mapa embebido se carga solo si el invitado lo pide (cuida datos móviles).
   const [mapa, setMapa] = useState(false)
   const [cargandoMapa, setCargandoMapa] = useState(true)
+
+  const alternarMapa = () => {
+    if (!mapa) setCargandoMapa(true)
+    setMapa((v) => !v)
+  }
+
   return (
     <article className="panel-vidrio flex h-full flex-col overflow-hidden rounded-3xl text-white">
       {lugar.imagen ? (
@@ -21,7 +27,7 @@ function TarjetaLugar({ lugar }: { lugar: Lugar }) {
             className="size-full object-cover transition-transform duration-300 [@media(hover:hover)_and_(pointer:fine)]:hover:scale-105"
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-fondo/90 via-transparent to-transparent" />
-          <span className="absolute bottom-3 left-5 rounded-full border border-oro/50 bg-fondo/80 px-3 py-0.5 text-[11px] font-bold tracking-[0.2em] text-oro uppercase backdrop-blur">
+          <span className="absolute bottom-3 left-4 rounded-full border border-oro/50 bg-fondo/85 px-3 py-0.5 text-[10px] font-bold tracking-[0.2em] text-oro uppercase backdrop-blur sm:left-5 sm:text-[11px]">
             {lugar.titulo}
           </span>
         </div>
@@ -29,19 +35,19 @@ function TarjetaLugar({ lugar }: { lugar: Lugar }) {
         <div className="h-1 bg-gradient-to-r from-oro-oscuro via-oro to-oro-oscuro" />
       )}
 
-      <div className="flex flex-1 flex-col p-6">
+      <div className="flex flex-1 flex-col p-4 sm:p-6">
         {!lugar.imagen && (
           <p className="text-[11px] font-bold tracking-[0.24em] text-oro uppercase">{lugar.titulo}</p>
         )}
-        <h3 className="mt-1 font-serif text-2xl font-bold text-white">{lugar.nombre}</h3>
+        <h3 className="mt-0.5 font-serif text-xl font-bold text-white sm:mt-1 sm:text-2xl">{lugar.nombre}</h3>
 
-        <div className="mt-4 space-y-2.5 text-sm text-white/85">
-          <p className="flex gap-2.5">
+        <div className="mt-3 space-y-2 text-[13.5px] text-white/85 sm:mt-4 sm:space-y-2.5 sm:text-sm">
+          <p className="flex gap-2">
             <Icono nombre="ubicacion" className="mt-0.5 size-4 shrink-0 text-oro" />
             <span>{lugar.direccion}</span>
           </p>
           {(lugar.dia || lugar.hora) && (
-            <p className="flex gap-2.5">
+            <p className="flex gap-2">
               <Icono nombre="reloj" className="mt-0.5 size-4 shrink-0 text-oro" />
               <span className="capitalize">
                 {lugar.dia && diaLargo(lugar.dia)}
@@ -51,10 +57,11 @@ function TarjetaLugar({ lugar }: { lugar: Lugar }) {
           )}
         </div>
 
+        {/* Mapa amplio (256px en móvil / 288px en PC) sin preserve-3d para evitar bugs de iframe en celular */}
         {mapa && (
-          <div className="relative mt-4 aspect-video w-full overflow-hidden rounded-2xl border border-oro/25 bg-fondo/80">
+          <div className="relative mt-4 h-64 w-full overflow-hidden rounded-2xl border border-oro/35 bg-fondo/90 sm:h-72">
             {cargandoMapa && (
-              <div className="absolute inset-0 flex items-center justify-center text-xs font-semibold tracking-widest text-oro/85 uppercase">
+              <div className="absolute inset-0 z-10 flex items-center justify-center bg-fondo/90 text-xs font-semibold tracking-widest text-oro/85 uppercase">
                 Cargando mapa…
               </div>
             )}
@@ -62,26 +69,29 @@ function TarjetaLugar({ lugar }: { lugar: Lugar }) {
               title={`Mapa de ${lugar.nombre}`}
               src={enlaceMapaEmbebido(lugar.direccion, lugar.maps)}
               onLoad={() => setCargandoMapa(false)}
-              className="size-full border-0"
+              className="block size-full border-0"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
             />
           </div>
         )}
 
-        <div className="mt-auto flex flex-wrap gap-2.5 pt-6">
-          <a href={enlaceMaps(lugar.direccion, lugar.maps)} target="_blank" rel="noopener" className="boton-oro min-h-11 !py-2.5 !px-5 text-xs">
-            <Icono nombre="ubicacion" className="size-4" /> {textos.lugares.comoLlegar}
+        <div className="mt-auto grid grid-cols-2 gap-2 pt-5 sm:flex sm:flex-wrap sm:gap-2.5 sm:pt-6">
+          <a
+            href={enlaceMaps(lugar.direccion, lugar.maps)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="boton-oro min-h-11 !py-2 !px-3.5 text-xs sm:!px-5"
+          >
+            <Icono nombre="ubicacion" className="size-4 shrink-0" /> <span>{textos.lugares.comoLlegar}</span>
           </a>
-          {!mapa && (
-            <button
-              type="button"
-              onClick={() => setMapa(true)}
-              className="boton-borde min-h-11 cursor-pointer !py-2.5 !px-4 text-xs text-white"
-            >
-              {textos.lugares.verMapa}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={alternarMapa}
+            className="boton-borde min-h-11 cursor-pointer !py-2 !px-3 text-xs text-white sm:!px-4"
+          >
+            {mapa ? 'Ocultar mapa' : textos.lugares.verMapa}
+          </button>
         </div>
       </div>
     </article>
@@ -97,10 +107,8 @@ export function Lugares({ evento }: { evento: Evento }) {
       <Cinta subtitulo="Ubicaciones">{textos.lugares.titulo}</Cinta>
       <div ref={gridRef} className="escena-3d grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {evento.lugares.map((l) => (
-          <div key={l.id} className="lugar-card h-full will-change-transform">
-            <Tarjeta3D className="relative h-full rounded-3xl">
-              <TarjetaLugar lugar={l} />
-            </Tarjeta3D>
+          <div key={l.id} className="lugar-card h-full">
+            <TarjetaLugar lugar={l} />
           </div>
         ))}
       </div>

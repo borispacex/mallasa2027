@@ -19,7 +19,7 @@ export function IndicadorLateral({
   return (
     <aside
       aria-label="Menú rápido de secciones"
-      className="fixed top-1/2 right-1.5 z-30 flex -translate-y-1/2 flex-col items-end gap-1 sm:right-5 sm:gap-2.5"
+      className="fixed top-1/2 right-1 z-30 flex -translate-y-1/2 flex-col items-end gap-1 sm:right-5 sm:gap-2.5"
     >
       {items.map((item, i) => {
         const esActual = i === activo

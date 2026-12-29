@@ -134,18 +134,18 @@ export function LuzCandelariaCanvas() {
     if (!ctx) return
 
     const movil = window.innerWidth < 768
-    const cantidad = movil ? 95 : 165
+    const cantidad = movil ? 120 : 200
     const formas = generarFormas(cantidad)
 
     const particulas: Particula[] = formas[0].map((p, i) => ({
       x: p.x,
       y: p.y,
       z: p.z,
-      tam: 1.4 + azar(i, 4) * 2.4,
-      estrella: i % 4 === 0,
+      tam: 1.6 + azar(i, 4) * 2.6,
+      estrella: i % 3 === 0,
       color: PALETA_FE[i % PALETA_FE.length],
       fase: azar(i, 5) * Math.PI * 2,
-      vel: 0.7 + azar(i, 6) * 1.4,
+      vel: 0.8 + azar(i, 6) * 1.5,
     }))
 
     let ancho = 0
@@ -237,8 +237,8 @@ export function LuzCandelariaCanvas() {
           const sx = cx + rx * factor
           const sy = cy + ry * factor
 
-          const brillo = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(tiempo * 2.2 * p.vel + p.fase))
-          const alpha = Math.min(0.82, Math.max(0.12, brillo * factor * 0.85))
+          const brillo = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(tiempo * 2.4 * p.vel + p.fase))
+          const alpha = Math.min(0.92, Math.max(0.18, brillo * factor * 0.95))
           const radio = p.tam * factor
           const color = esFiesta ? PALETA_FIESTA[i % PALETA_FIESTA.length] : p.color
 

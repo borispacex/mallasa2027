@@ -155,21 +155,21 @@ export function Sobre({
 
             <div className="my-auto flex max-w-2xl flex-col items-center">
               {paso === 0 && (
-                <div key="p0" className="diapositiva space-y-3">
-                  <p className="font-script text-4xl text-oro drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] sm:text-6xl">
+                <div key="p0" className="diapositiva space-y-2.5 px-2">
+                  <p className="font-script text-[clamp(2.1rem,8vw,3.75rem)] text-oro drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
                     {evento.titulo}
                   </p>
-                  <p className="titulo-festivo text-2xl sm:text-4xl">{evento.lema}</p>
+                  <p className="titulo-festivo text-[clamp(1.35rem,5.2vw,2.4rem)]">{evento.lema}</p>
                 </div>
               )}
 
               {paso === 1 && (
-                <div key="p1" className="diapositiva space-y-3">
-                  <h2 className="titulo-festivo text-[clamp(2rem,8vw,4rem)]">
+                <div key="p1" className="diapositiva space-y-2.5 px-2">
+                  <h2 className="titulo-festivo text-[clamp(1.75rem,7vw,3.6rem)]">
                     {evento.fraternidad?.nombre ?? evento.advocacion}
                   </h2>
                   {evento.fraternidad?.lema && (
-                    <p className="font-serif text-xl font-bold tracking-[0.25em] text-oro uppercase drop-shadow-[0_3px_10px_rgba(0,0,0,0.85)] sm:text-2xl">
+                    <p className="font-serif text-base font-bold tracking-[0.22em] text-oro uppercase drop-shadow-[0_3px_10px_rgba(0,0,0,0.85)] sm:text-2xl">
                       ✦ {evento.fraternidad.lema} ✦
                     </p>
                   )}
@@ -177,17 +177,17 @@ export function Sobre({
               )}
 
               {paso === 2 && (
-                <div key="p2" className="diapositiva space-y-2">
-                  <p className="font-script text-4xl text-oro drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] sm:text-5xl">
+                <div key="p2" className="diapositiva space-y-2 px-2">
+                  <p className="font-script text-[clamp(2rem,7.5vw,3.4rem)] text-oro drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
                     {evento.anfitriones.titulo}
                   </p>
-                  <div className="space-y-1 text-xl font-extrabold text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.85)] sm:text-3xl">
+                  <div className="space-y-1 font-serif text-xl font-bold text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.85)] sm:text-3xl">
                     {evento.anfitriones.nombres.map((n) => (
                       <p key={n}>{n}</p>
                     ))}
                   </div>
                   {evento.anfitriones.subtitulo && (
-                    <p className="font-serif text-xl font-semibold italic text-oro drop-shadow">
+                    <p className="font-serif text-lg font-semibold italic text-oro drop-shadow sm:text-xl">
                       {evento.anfitriones.subtitulo}
                     </p>
                   )}
@@ -217,20 +217,20 @@ export function Sobre({
               </p>
 
               {evento.fraternidad && (
-                <h1 className="titulo-festivo mt-4 text-[clamp(2.1rem,8.5vw,3.8rem)]">
+                <h1 className="titulo-festivo mt-3.5 text-[clamp(1.85rem,7.2vw,3.6rem)]">
                   {evento.fraternidad.nombre}
                 </h1>
               )}
 
               {evento.fraternidad?.lema && (
-                <p className="mt-2.5 text-xs font-bold tracking-[0.28em] text-oro/90 uppercase">
+                <p className="mt-2 text-[11px] font-bold tracking-[0.24em] text-oro/90 uppercase sm:text-xs sm:tracking-[0.28em]">
                   {evento.fraternidad.lema}
                 </p>
               )}
 
-              <Ornamento className="my-5" />
+              <Ornamento className="my-4 sm:my-5" />
 
-              <p className="max-w-sm font-serif text-xl italic text-white/95 sm:text-2xl">{evento.lema}</p>
+              <p className="max-w-sm font-serif text-lg italic text-white/95 sm:text-2xl">{evento.lema}</p>
 
               {/* Saludo personalizado discreto solo cuando el enlace trae invitado (?n= o ?i=) */}
               {invitado.nombre && (
