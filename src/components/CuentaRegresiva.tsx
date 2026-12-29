@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Evento } from '../types'
-import { Aparecer } from './ui'
+import { Aparecer, Ornamento } from './ui'
 import textos from '../data/textos.json'
 
 function restante(objetivo: number) {
@@ -31,27 +31,25 @@ export function CuentaRegresiva({ evento }: { evento: Evento }) {
   ] as const
 
   return (
-    <section id="cuenta" className="relative px-5 py-14">
+    <section id="cuenta" className="relative px-5 py-14 sm:py-20">
       <Aparecer className="mx-auto max-w-3xl text-center">
         {t.ms > 0 ? (
-          <>
+          <div className="panel-vidrio rounded-3xl px-4 py-8 sm:px-8 sm:py-10">
             <p className="font-script text-4xl text-oro sm:text-5xl">{textos.cuentaRegresiva.titulo}</p>
-            <div className="mt-6 grid grid-cols-4 gap-2 sm:gap-4">
+            <Ornamento className="mt-2 mb-7" />
+            <div className="grid grid-cols-4 divide-x divide-oro/20">
               {unidades.map(([etiqueta, valor]) => (
-                <div
-                  key={etiqueta}
-                  className="rounded-2xl bg-gradient-to-b from-celeste to-fondo2 px-1 py-4 shadow-xl ring-2 ring-oro/70 sm:py-6"
-                >
-                  <div className="titulo-oro text-4xl tabular-nums sm:text-6xl">
+                <div key={etiqueta} className="px-1 sm:px-4">
+                  <div className="titulo-oro text-4xl leading-none tabular-nums sm:text-6xl">
                     {String(valor).padStart(2, '0')}
                   </div>
-                  <div className="mt-1 text-xs font-bold tracking-widest text-white uppercase sm:text-sm">
+                  <div className="mt-2 text-[10px] font-semibold tracking-[0.22em] text-white/75 uppercase sm:text-xs">
                     {etiqueta}
                   </div>
                 </div>
               ))}
             </div>
-          </>
+          </div>
         ) : (
           <p className="titulo-festivo text-4xl sm:text-5xl">
             {Date.now() < fin ? textos.cuentaRegresiva.enCurso : textos.cuentaRegresiva.terminado}

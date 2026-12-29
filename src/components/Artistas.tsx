@@ -4,7 +4,7 @@ import { enlaceReproductor } from '../lib/enlaces'
 import { diaCorto } from '../lib/fecha'
 import { gsap, useAnimacionScroll } from '../lib/animacion'
 import textos from '../data/textos.json'
-import { Aparecer, FranjaWiphala, Icono, Seccion, Tarjeta3D } from './ui'
+import { Aparecer, Cinta, Icono, Seccion, Tarjeta3D } from './ui'
 
 const iniciales = (n: string) =>
   n
@@ -96,9 +96,7 @@ export function Artistas({ evento }: { evento: Evento }) {
   return (
     <Seccion id="artistas" ancho="max-w-6xl">
       <Aparecer>
-        <h2 className="titulo-festivo mx-auto mb-10 max-w-3xl text-center text-[clamp(1.8rem,5.5vw,3rem)] uppercase">
-          {a.titulo}
-        </h2>
+        <Cinta subtitulo="Estará amenizada por">{a.titulo}</Cinta>
       </Aparecer>
       <div ref={gridRef} className="escena-3d grid grid-cols-2 gap-4 md:grid-cols-3 lg:gap-7">
         {a.lista.map((art, i) => {
@@ -108,9 +106,9 @@ export function Artistas({ evento }: { evento: Evento }) {
             <div key={i} className="artista-card will-change-transform">
               <Tarjeta3D className="relative rounded-3xl">
                 <article
-                  className={`afiche brillo group relative aspect-[3/4] overflow-hidden rounded-3xl shadow-2xl ${
+                  className={`afiche brillo group relative aspect-[3/4] overflow-hidden rounded-3xl ${
                     art.recorte
-                      ? 'bg-[radial-gradient(circle_at_50%_38%,rgb(255_235_120/0.55),var(--c-fondo2)_55%,var(--c-fondo))]'
+                      ? 'bg-[radial-gradient(circle_at_50%_36%,rgb(247_208_96/0.32),var(--c-fondo2)_58%,var(--c-fondo))]'
                       : 'bg-fondo'
                   }`}
                 >
@@ -121,8 +119,8 @@ export function Artistas({ evento }: { evento: Evento }) {
                       loading="lazy"
                       className={
                         art.recorte
-                          ? 'size-full object-contain p-2.5 drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)] transition duration-500 group-hover:scale-105 sm:p-4'
-                          : 'size-full object-cover transition duration-700 group-hover:scale-110'
+                          ? 'size-full object-contain p-3 drop-shadow-[0_12px_22px_rgba(0,0,0,0.55)] transition duration-500 group-hover:scale-105 sm:p-4'
+                          : 'size-full object-cover transition duration-700 group-hover:scale-105'
                       }
                     />
                   ) : (
@@ -134,19 +132,19 @@ export function Artistas({ evento }: { evento: Evento }) {
                     <>
                       <h3 className="sr-only">{art.nombre}</h3>
                       {etiqueta && (
-                        <p className="absolute top-3 left-3 z-10 rounded-full bg-rojo/95 px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-white uppercase shadow sm:text-[11px]">
+                        <p className="absolute top-3 left-3 z-10 rounded-full border border-oro/40 bg-fondo/80 px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-oro uppercase backdrop-blur-sm">
                           {etiqueta}
                         </p>
                       )}
                     </>
                   ) : (
-                    <div className="absolute inset-0 z-10 flex flex-col justify-end bg-gradient-to-t from-black/90 via-black/25 to-transparent p-3 text-center sm:p-5">
+                    <div className="absolute inset-0 z-10 flex flex-col justify-end bg-gradient-to-t from-black/90 via-black/30 to-transparent p-4 text-center">
                       {etiqueta && (
-                        <p className="mx-auto rounded-full bg-rojo px-3 py-0.5 text-[11px] font-bold tracking-widest text-white uppercase">
+                        <p className="mx-auto rounded-full border border-oro/40 bg-fondo/80 px-3 py-0.5 text-[10px] font-bold tracking-widest text-oro uppercase">
                           {etiqueta}
                         </p>
                       )}
-                      <h3 className="titulo-festivo mt-2 text-xl sm:text-3xl">{art.nombre}</h3>
+                      <h3 className="titulo-oro mt-2 text-lg sm:text-2xl">{art.nombre}</h3>
                     </div>
                   )}
                   {conVideo && (
@@ -160,14 +158,13 @@ export function Artistas({ evento }: { evento: Evento }) {
                           : 'absolute inset-0 z-20 flex cursor-pointer items-center justify-center'
                       }
                     >
-                      <span className={art.recorte ? 'boton-play !size-11 !text-base sm:!size-12 sm:!text-lg' : 'boton-play'}>
+                      <span className={art.recorte ? 'boton-play !size-10 !text-sm sm:!size-11 sm:!text-base' : 'boton-play'}>
                         ▶
                       </span>
                     </button>
                   )}
                 </article>
               </Tarjeta3D>
-              <FranjaWiphala className="mx-6 rounded-b-xl" />
             </div>
           )
         })}
