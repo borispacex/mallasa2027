@@ -21,12 +21,20 @@
 }
 
 :root {
-  /* valores por defecto (los reemplaza aplicarTema) */
-  --c-fondo: #0e2c70;
-  --c-fondo2: #1f4fb8;
-  --c-oro: #ffd21f;
-  --c-rojo: #c8102e;
+  --c-fondo: #042718;
+  --c-fondo2: #094a2c;
+  --c-celeste: #127345;
+  --c-oro: #f7d060;
+  --c-oroOscuro: #b88318;
+  --c-rojo: #a81427;
+  --c-verde: #168a47;
+  --c-pergamino: #fbf3dc;
+  --c-pergaminoOscuro: #dfca93;
+  --c-tinta: #1d241e;
+  --c-texto: #f8faf8;
   --f-cuerpo: 'Montserrat', system-ui, sans-serif;
+  --salida: cubic-bezier(0.22, 1, 0.36, 1);
+  --puerta: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 html {
@@ -41,136 +49,98 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
-/* Fondo degradado fijo (capa propia: background-attachment:fixed no funciona en iPhone) */
+body.bloqueado {
+  overflow: hidden;
+}
+
+/* Fondo atmosférico esmeralda profundo con halos dorados sutiles */
 .fondo-fijo {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 80% 50% at 50% 0%, color-mix(in srgb, var(--c-celeste) 45%, transparent), transparent 70%),
-    linear-gradient(180deg, var(--c-fondo), var(--c-fondo2) 55%, var(--c-fondo));
-}
-/* Resplandor dorado detrás de la imagen de la Virgen (como el sol de las invitaciones) */
-.resplandor {
-  position: absolute;
-  inset: -18%;
-  z-index: -1;
-  border-radius: 50%;
-  background: repeating-conic-gradient(from 0deg, rgb(255 220 90 / 0.28) 0deg 6deg, transparent 6deg 14deg);
-  mask: radial-gradient(circle, black 30%, transparent 70%);
-  -webkit-mask: radial-gradient(circle, black 30%, transparent 70%);
-  animation: girar 90s linear infinite;
-}
-body.bloqueado {
-  overflow: hidden;
+    radial-gradient(ellipse 90% 45% at 50% -5%, color-mix(in srgb, var(--c-celeste) 55%, transparent), transparent 70%),
+    radial-gradient(circle 420px at 85% 32%, color-mix(in srgb, var(--c-oro) 10%, transparent), transparent 70%),
+    radial-gradient(circle 460px at 15% 74%, color-mix(in srgb, var(--c-celeste) 28%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--c-fondo) 0%, var(--c-fondo2) 48%, var(--c-fondo) 100%);
 }
 
-/* ---------- Títulos festivos (amarillo con contorno rojo, como las invitaciones impresas) ---------- */
-.titulo-festivo {
-  font-family: var(--f-titulo);
-  color: var(--c-oro);
-  -webkit-text-stroke: 0.06em var(--c-rojo);
-  paint-order: stroke fill;
-  text-shadow:
-    0 0.06em 0 color-mix(in srgb, var(--c-rojo) 60%, black),
-    0 0.18em 0.4em rgb(0 0 0 / 0.35);
-  letter-spacing: 0.01em;
-  line-height: 1.02;
+/* Resplandor dorado detrás de la imagen de la Virgen */
+.resplandor {
+  position: absolute;
+  inset: -16%;
+  z-index: -1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgb(255 232 140 / 0.38) 0%, transparent 55%),
+    repeating-conic-gradient(from 0deg, rgb(255 224 115 / 0.22) 0deg 5deg, transparent 5deg 15deg);
+  mask: radial-gradient(circle, black 28%, transparent 72%);
+  -webkit-mask: radial-gradient(circle, black 28%, transparent 72%);
+  animation: girar 95s linear infinite;
 }
-.titulo-oro {
-  font-family: var(--f-titulo);
-  background: linear-gradient(180deg, #fff6b0, var(--c-oro) 45%, var(--c-oroOscuro));
+
+/* ---------- Tipografía de gala ---------- */
+.titulo-festivo {
+  font-family: var(--f-serif);
+  font-weight: 700;
+  background: linear-gradient(180deg, #fff9d6 0%, var(--c-oro) 52%, var(--c-oroOscuro) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.35));
+  filter: drop-shadow(0 3px 10px rgb(0 0 0 / 0.55));
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+}
+.titulo-oro {
+  font-family: var(--f-serif);
+  font-weight: 700;
+  background: linear-gradient(180deg, #fff8d4 0%, var(--c-oro) 50%, var(--c-oroOscuro) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.45));
 }
 
-/* ---------- Cinta blanca con texto script rojo (títulos de sección) ---------- */
-.cinta {
-  position: relative;
-  display: inline-block;
-  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.3));
-}
-.cinta::before,
-.cinta::after {
-  content: '';
-  position: absolute;
-  top: 0.45em;
-  width: 1.6em;
-  height: 100%;
-  background: linear-gradient(135deg, var(--c-oro), var(--c-oroOscuro));
-  z-index: -1;
-}
-.cinta::before {
-  left: -0.9em;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 40% 50%);
-}
-.cinta::after {
-  right: -0.9em;
-  clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%);
-}
-.cinta > span {
-  display: block;
-  font-family: var(--f-script);
-  color: var(--c-rojo);
-  line-height: 1.25;
-  padding: 0.12em 1.3em 0.18em;
-  background: linear-gradient(180deg, #ffffff, #e8edf3);
-  clip-path: polygon(0 0, 100% 0, 97% 50%, 100% 100%, 0 100%, 3% 50%);
+/* ---------- Superficies Glass Esmeralda ---------- */
+.panel-vidrio {
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.04));
+  border: 1px solid color-mix(in srgb, var(--c-oro) 28%, rgb(255 255 255 / 0.12));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 20px 45px rgb(0 0 0 / 0.38);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
-/* ---------- Pergamino con rollos dorados ---------- */
+/* ---------- Pergamino ceremonial refinado ---------- */
 .pergamino {
   position: relative;
   color: var(--c-tinta);
   background:
-    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.45), transparent 60%),
-    radial-gradient(ellipse at 50% 100%, rgb(160 110 20 / 0.25), transparent 70%),
-    linear-gradient(180deg, var(--c-pergamino), color-mix(in srgb, var(--c-pergamino) 80%, var(--c-pergaminoOscuro)));
+    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.75), transparent 55%),
+    radial-gradient(ellipse at 50% 100%, rgb(184 131 24 / 0.16), transparent 65%),
+    linear-gradient(180deg, var(--c-pergamino), color-mix(in srgb, var(--c-pergamino) 84%, var(--c-pergaminoOscuro)));
+  border: 1px solid color-mix(in srgb, var(--c-oroOscuro) 55%, transparent);
   box-shadow:
-    inset 0 0 40px rgb(150 100 20 / 0.35),
-    0 18px 40px rgb(0 0 0 / 0.35);
-  border-radius: 6px;
-}
-.pergamino::before,
-.pergamino::after {
-  content: '';
-  position: absolute;
-  left: -14px;
-  right: -14px;
-  height: 22px;
-  border-radius: 999px;
-  background: linear-gradient(
-    180deg,
-    var(--c-oroOscuro),
-    #ffe58a 35%,
-    var(--c-oro) 55%,
-    color-mix(in srgb, var(--c-oroOscuro) 70%, black)
-  );
-  box-shadow: 0 4px 8px rgb(0 0 0 / 0.3);
-}
-.pergamino::before {
-  top: -11px;
-}
-.pergamino::after {
-  bottom: -11px;
+    inset 0 0 0 6px color-mix(in srgb, var(--c-pergamino) 90%, white),
+    inset 0 0 0 7px color-mix(in srgb, var(--c-oroOscuro) 45%, transparent),
+    0 26px 60px rgb(0 0 0 / 0.42);
+  border-radius: 1.25rem;
 }
 
-/* ---------- Franja wiphala ---------- */
+/* ---------- Franja wiphala refinada ---------- */
 .franja-wiphala {
-  height: 12px;
+  height: 6px;
+  opacity: 0.9;
   background-repeat: repeat;
-  background-size: 42px 42px;
+  background-size: 28px 28px;
 }
 [data-wiphala='false'] .franja-wiphala {
   display: none;
 }
 
-/* ---------- Brillo holográfico (como el papel tornasol de las invitaciones) ---------- */
-/* En la capa "components" para que "fixed" o "absolute" de Tailwind puedan ganar.
-   Fuera de capa, este "relative" anulaba el "fixed" del sobre y la página quedaba trabada. */
+/* ---------- Brillo sutil tipo polvo dorado ---------- */
 @layer components {
   .brillo {
     position: relative;
@@ -183,24 +153,21 @@ body.bloqueado {
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.55;
+  opacity: 0.32;
   mix-blend-mode: screen;
   background-image:
-    radial-gradient(circle, rgb(255 255 255 / 0.9) 0 1px, transparent 1.5px),
-    radial-gradient(circle, rgb(140 255 250 / 0.8) 0 1px, transparent 1.5px),
-    radial-gradient(circle, rgb(255 160 240 / 0.8) 0 1px, transparent 1.5px),
-    radial-gradient(circle, rgb(255 240 120 / 0.9) 0 1.2px, transparent 1.8px);
+    radial-gradient(circle, rgb(255 255 255 / 0.85) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgb(255 232 135 / 0.85) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle, rgb(180 255 220 / 0.65) 0 1px, transparent 1.6px);
   background-size:
-    97px 89px,
-    131px 113px,
-    163px 149px,
-    71px 83px;
+    110px 97px,
+    149px 131px,
+    181px 163px;
   background-position:
     0 0,
-    40px 60px,
-    90px 20px,
-    15px 45px;
-  animation: destello 6s linear infinite;
+    45px 65px,
+    95px 25px;
+  animation: destello 7s ease-in-out infinite;
 }
 [data-brillo='false'] .brillo::after {
   display: none;
@@ -208,27 +175,11 @@ body.bloqueado {
 @keyframes destello {
   0%,
   100% {
-    opacity: 0.35;
-    background-position:
-      0 0,
-      40px 60px,
-      90px 20px,
-      15px 45px;
+    opacity: 0.2;
   }
   50% {
-    opacity: 0.7;
-    background-position:
-      8px 6px,
-      32px 70px,
-      98px 12px,
-      22px 38px;
+    opacity: 0.45;
   }
-}
-
-/* ---------- Curvas de movimiento (una sola personalidad en todo el sitio) ---------- */
-:root {
-  --salida: cubic-bezier(0.23, 1, 0.32, 1);
-  --puerta: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 /* ---------- Apertura del sobre ---------- */
@@ -248,8 +199,8 @@ body.bloqueado {
 }
 .sobre-contenido {
   transition:
-    opacity 200ms ease,
-    transform 250ms var(--salida);
+    opacity 240ms ease,
+    transform 300ms var(--salida);
 }
 .sobre-abriendo .sobre-contenido {
   opacity: 0;
@@ -257,11 +208,59 @@ body.bloqueado {
 }
 .sobre-abriendo .sobre-izquierda {
   transform: translateX(-100%);
-  box-shadow: 6px 0 0 var(--c-oro);
+  box-shadow: 4px 0 0 var(--c-oro);
 }
 .sobre-abriendo .sobre-derecha {
   transform: translateX(100%);
-  box-shadow: -6px 0 0 var(--c-oro);
+  box-shadow: -4px 0 0 var(--c-oro);
+}
+
+/* ---------- Presentación cinematográfica de entrada ---------- */
+.diapositiva {
+  animation: diapositiva-entrar 2.65s var(--salida) both;
+}
+@keyframes diapositiva-entrar {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.95);
+    filter: blur(4px);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1.02);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) scale(1.04);
+    filter: blur(3px);
+  }
+}
+.barra-intro {
+  transform-origin: left;
+  animation: barra-progreso linear forwards;
+}
+@keyframes barra-progreso {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.intro-saliendo {
+  animation: intro-desvanecer 950ms var(--salida) forwards;
+}
+@keyframes intro-desvanecer {
+  to {
+    opacity: 0;
+    transform: scale(1.05);
+  }
 }
 
 /* ---------- Mixtura ---------- */
@@ -285,100 +284,164 @@ body.bloqueado {
   }
 }
 
+/* ---------- Perspectiva y tarjetas 3D interactivas ---------- */
+.escena-3d {
+  perspective: 1100px;
+}
+.tarjeta-3d {
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 220ms var(--salida);
+  will-change: transform;
+}
+.tarjeta-3d:hover::before {
+  opacity: 1;
+}
+.tarjeta-3d::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 250ms ease;
+  background: radial-gradient(
+    circle 240px at var(--mx, 50%) var(--my, 50%),
+    rgb(255 245 190 / 0.24),
+    transparent 70%
+  );
+}
+
 /* ---------- Aparición al hacer scroll ---------- */
 .aparecer {
   opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(18px);
   transition:
-    opacity 500ms ease,
-    transform 600ms var(--salida);
+    opacity 550ms ease,
+    transform 650ms var(--salida);
 }
 .aparecer.visible {
   opacity: 1;
   transform: none;
 }
 
-/* ---------- Botones ---------- */
+/* ---------- Botones de gala ---------- */
 .boton-oro {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   border-radius: 999px;
-  padding: 0.8rem 1.5rem;
+  padding: 0.82rem 1.65rem;
   font-weight: 700;
-  color: #3a2300;
-  background: linear-gradient(180deg, #fff3a0, var(--c-oro) 45%, var(--c-oroOscuro));
+  letter-spacing: 0.02em;
+  color: #2b1a00;
+  background: linear-gradient(180deg, #fff5be 0%, var(--c-oro) 50%, var(--c-oroOscuro) 100%);
   box-shadow:
-    0 4px 0 color-mix(in srgb, var(--c-oroOscuro) 60%, black),
-    0 10px 20px rgb(0 0 0 / 0.3);
+    inset 0 1px 0 rgb(255 255 255 / 0.75),
+    0 10px 26px rgb(0 0 0 / 0.38),
+    0 0 0 1px rgb(255 232 135 / 0.45);
   transition:
-    transform 160ms var(--salida),
-    box-shadow 160ms var(--salida);
+    transform 180ms var(--salida),
+    box-shadow 180ms var(--salida);
+}
+.boton-oro::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 650ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .boton-oro:hover {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.85),
+      0 14px 32px rgb(0 0 0 / 0.45),
+      0 0 22px rgb(247 208 96 / 0.35);
+  }
+  .boton-oro:hover::after {
+    transform: translateX(120%);
   }
 }
 .boton-oro:active {
-  transform: translateY(3px) scale(0.97);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--c-oroOscuro) 60%, black);
+  transform: translateY(1px) scale(0.98);
 }
+
 .boton-borde {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   border-radius: 999px;
-  padding: 0.7rem 1.3rem;
+  padding: 0.76rem 1.4rem;
   font-weight: 600;
-  border: 2px solid currentColor;
+  border: 1px solid color-mix(in srgb, var(--c-oro) 55%, rgb(255 255 255 / 0.3));
+  background: rgb(255 255 255 / 0.06);
+  backdrop-filter: blur(8px);
   transition:
     background 200ms ease,
+    border-color 200ms ease,
     transform 160ms var(--salida);
 }
 .boton-borde:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 .boton-borde:hover {
-  background: rgb(255 255 255 / 0.12);
+  background: rgb(255 255 255 / 0.14);
+  border-color: var(--c-oro);
 }
 :focus-visible {
-  outline: 3px solid var(--c-oro);
+  outline: 2px solid var(--c-oro);
   outline-offset: 3px;
 }
 
-/* ---------- Disco de música girando ---------- */
+/* ---------- Animaciones utilitarias ---------- */
 @keyframes girar {
   to {
     transform: rotate(360deg);
   }
 }
-.girando {
-  animation: girar 4s linear infinite;
+@keyframes flotar-suave {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+.flotar-suave {
+  animation: flotar-suave 2.2s ease-in-out infinite;
 }
 
 /* ---------- Afiches de los grupos ---------- */
 .afiche {
-  border: 4px solid var(--c-oro);
+  border: 1px solid color-mix(in srgb, var(--c-oro) 55%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 18px 40px rgb(0 0 0 / 0.45);
 }
 .boton-play {
   display: grid;
   place-items: center;
-  width: 4rem;
-  height: 4rem;
-  padding-left: 0.25rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding-left: 0.2rem;
   border-radius: 50%;
-  font-size: 1.5rem;
-  color: #3a2300;
-  background: linear-gradient(180deg, #fff3a0, var(--c-oro) 45%, var(--c-oroOscuro));
-  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
-  transition: transform 160ms var(--salida);
+  font-size: 1.25rem;
+  color: #2b1a00;
+  background: linear-gradient(180deg, #fff5be, var(--c-oro) 50%, var(--c-oroOscuro));
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.5);
+  transition: transform 180ms var(--salida);
 }
 @media (hover: hover) and (pointer: fine) {
   .afiche:hover .boton-play {
-    transform: scale(1.12);
+    transform: scale(1.1);
     animation: latido 1.4s ease-out infinite;
   }
 }
@@ -387,19 +450,14 @@ button:active > .boton-play {
 }
 @keyframes latido {
   from {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-oro) 80%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-oro) 75%, transparent);
   }
   to {
-    box-shadow: 0 0 0 1.4rem transparent;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .boton-play {
-    animation: none;
+    box-shadow: 0 0 0 1.25rem transparent;
   }
 }
 
-/* ---------- Ventana de video de los grupos ---------- */
+/* ---------- Ventana de video y ecualizador ---------- */
 .modal-fondo {
   animation: aparecer-fondo 0.25s ease;
 }
@@ -414,31 +472,31 @@ button:active > .boton-play {
 @keyframes saltar {
   from {
     opacity: 0;
-    transform: scale(0.85) translateY(30px);
+    transform: scale(0.88) translateY(24px);
   }
 }
 .ecualizador {
   display: flex;
   align-items: flex-end;
   gap: 3px;
-  height: 22px;
+  height: 18px;
 }
 .ecualizador i {
-  width: 4px;
+  width: 3px;
   height: 100%;
   border-radius: 2px;
   background: var(--c-oro);
   transform-origin: bottom;
-  animation: ritmo 0.9s ease-in-out infinite alternate;
+  animation: ritmo 0.85s ease-in-out infinite alternate;
 }
 .ecualizador i:nth-child(2) {
-  animation-delay: -0.6s;
+  animation-delay: -0.55s;
 }
 .ecualizador i:nth-child(3) {
-  animation-delay: -0.3s;
+  animation-delay: -0.25s;
 }
 .ecualizador i:nth-child(4) {
-  animation-delay: -0.75s;
+  animation-delay: -0.7s;
 }
 @keyframes ritmo {
   from {
@@ -449,7 +507,9 @@ button:active > .boton-play {
 @media (prefers-reduced-motion: reduce) {
   .modal-fondo,
   .modal-caja,
-  .ecualizador i {
+  .ecualizador i,
+  .boton-play,
+  .flotar-suave {
     animation: none;
   }
   html {
@@ -461,14 +521,9 @@ button:active > .boton-play {
     transition: none;
   }
   .brillo::after,
-  .resplandor,
-  .girando {
+  .resplandor {
     animation: none;
   }
-}
-
-/* Movimiento reducido: sin mixtura ni puertas; el sobre solo se desvanece */
-@media (prefers-reduced-motion: reduce) {
   .mixtura {
     display: none;
   }

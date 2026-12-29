@@ -1,5 +1,77 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { wiphalaUrl } from '../lib/wiphala'
+import { gsap } from '../lib/animacion'
+
+/** Barra dorada superior que avanza suavemente al bajar el scroll (GSAP ScrollTrigger). */
+export function ProgresoScroll() {
+  const barraRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = barraRef.current
+    if (!el) return
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: document.documentElement,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 0.25,
+          },
+        },
+      )
+    })
+    return () => ctx.revert()
+  }, [])
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-40 h-1 bg-black/20">
+      <div
+        ref={barraRef}
+        className="h-full origin-left bg-gradient-to-r from-oro-oscuro via-oro to-[#fff6b0] shadow-[0_0_12px_var(--c-oro)]"
+      />
+    </div>
+  )
+}
+
+/** Contenedor con inclinación 3D interactiva y reflejo luminoso al mover el puntero. */
+export function Tarjeta3D({ children, className = '' }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  const alMover = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return
+    const el = ref.current
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    const x = (e.clientX - r.left) / r.width - 0.5
+    const y = (e.clientY - r.top) / r.height - 0.5
+    el.style.setProperty('--rx', `${(-y * 10).toFixed(2)}deg`)
+    el.style.setProperty('--ry', `${(x * 12).toFixed(2)}deg`)
+    el.style.setProperty('--mx', `${((x + 0.5) * 100).toFixed(1)}%`)
+    el.style.setProperty('--my', `${((y + 0.5) * 100).toFixed(1)}%`)
+  }
+
+  const alSalir = () => {
+    const el = ref.current
+    if (!el) return
+    el.style.setProperty('--rx', '0deg')
+    el.style.setProperty('--ry', '0deg')
+  }
+
+  return (
+    <div
+      ref={ref}
+      onPointerMove={alMover}
+      onPointerLeave={alSalir}
+      style={{ '--rx': '0deg', '--ry': '0deg', '--mx': '50%', '--my': '50%' } as CSSProperties}
+      className={`tarjeta-3d ${className}`}
+    >
+      {children}
+    </div>
+  )
+}
 
 /** Muestra su contenido con una animación suave cuando entra en pantalla. */
 export function Aparecer({
@@ -40,13 +112,28 @@ export function Aparecer({
   )
 }
 
-/** Título de sección en cinta blanca con letra script roja. */
-export function Cinta({ children }: { children: ReactNode }) {
+/** Separador ornamental dorado minimalista. */
+export function Ornamento({ className = '' }: { className?: string }) {
   return (
-    <div className="mb-10 text-center">
-      <h2 className="cinta text-[clamp(2rem,7vw,3.4rem)]">
-        <span>{children}</span>
+    <div aria-hidden className={`mx-auto flex items-center justify-center gap-3 ${className}`}>
+      <span className="h-px w-12 bg-gradient-to-r from-transparent to-oro/70 sm:w-20" />
+      <span className="text-xs text-oro">✦</span>
+      <span className="h-px w-12 bg-gradient-to-l from-transparent to-oro/70 sm:w-20" />
+    </div>
+  )
+}
+
+/** Título de sección ceremonial con tipografía caligráfica dorada y ornamento. */
+export function Cinta({ children, subtitulo }: { children: ReactNode; subtitulo?: string }) {
+  return (
+    <div className="mb-10 text-center sm:mb-12">
+      {subtitulo && (
+        <p className="mb-2 text-[11px] font-semibold tracking-[0.28em] text-oro/85 uppercase">{subtitulo}</p>
+      )}
+      <h2 className="font-script text-[clamp(2.5rem,8.5vw,4.2rem)] leading-tight text-oro drop-shadow-[0_4px_14px_rgba(0,0,0,0.45)]">
+        {children}
       </h2>
+      <Ornamento className="mt-2" />
     </div>
   )
 }

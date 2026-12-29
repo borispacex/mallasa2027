@@ -9,6 +9,10 @@ const avisos = validarEvento(evento)
 
 const archivos = [
   evento.imagenPortada,
+  evento.imagenFondoPortada,
+  evento.imagenIglesiaPortada,
+  evento.videoIntro?.src,
+  evento.videoIntro?.poster,
   ...evento.lugares.map((l) => l.imagen),
   ...(evento.sobreLocalidad?.fotos.map((f) => f.src) ?? []),
   evento.og?.imagen ?? 'og.jpg',

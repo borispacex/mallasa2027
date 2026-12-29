@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { readFileSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 
 // Rellena las etiquetas Open Graph de index.html con los datos de evento.json,
 // para que al compartir el enlace por WhatsApp salga el título y la imagen correctos.
@@ -26,7 +26,17 @@ function openGraphDelEvento(): Plugin {
   }
 }
 
+// Evita empaquetar en dist/ los originales pesados de public/pagina (PNG/PDF/MP4 sin optimizar).
+function excluirOriginales(): Plugin {
+  return {
+    name: 'excluir-originales',
+    closeBundle() {
+      rmSync('dist/pagina', { recursive: true, force: true })
+    },
+  }
+}
+
 export default defineConfig({
   base: './', // rutas relativas: el build funciona en cualquier subcarpeta del hosting
-  plugins: [react(), tailwindcss(), openGraphDelEvento()],
+  plugins: [react(), tailwindcss(), openGraphDelEvento(), excluirOriginales()],
 })

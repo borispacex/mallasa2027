@@ -17,7 +17,7 @@ import { Artistas } from './components/Artistas'
 import { Galeria } from './components/Galeria'
 import { Confirmacion } from './components/Confirmacion'
 import { Auspiciadores, Calendario } from './components/Extras'
-import { FranjaWiphala } from './components/ui'
+import { FranjaWiphala, ProgresoScroll } from './components/ui'
 
 const evento = datos as Evento
 aplicarTema(evento.tema)
@@ -62,6 +62,7 @@ export default function App() {
   return (
     <>
       <div className="fondo-fijo" aria-hidden />
+      <ProgresoScroll />
       {evento.musica && <audio ref={audio} src={evento.musica} loop preload="auto" />}
       <Sobre evento={evento} invitado={invitado} alAbrir={abrir} />
       <Navegacion evento={evento} />

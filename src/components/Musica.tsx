@@ -1,7 +1,7 @@
 import { useEffect, useState, type RefObject } from 'react'
 import { Icono } from './ui'
 
-/** Botón flotante de música. Si el archivo no existe, el botón no aparece. */
+/** Botón flotante de música con ecualizador vivo cuando está sonando. */
 export function Musica({ audio }: { audio: RefObject<HTMLAudioElement | null> }) {
   const [sonando, setSonando] = useState(false)
   const [disponible, setDisponible] = useState(true)
@@ -37,10 +37,20 @@ export function Musica({ audio }: { audio: RefObject<HTMLAudioElement | null> })
       type="button"
       onClick={alternar}
       aria-label={sonando ? 'Pausar música' : 'Reproducir música'}
-      className="fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full border-2 border-oro bg-fondo/90 text-oro shadow-2xl backdrop-blur md:right-8 md:bottom-8"
+      className="panel-vidrio fixed right-4 bottom-4 z-40 flex h-12 cursor-pointer items-center gap-2.5 rounded-full px-4 text-oro transition hover:scale-105 active:scale-95 md:right-7 md:bottom-7"
     >
-      <span className={sonando ? 'girando' : ''}>
-        <Icono nombre={sonando ? 'pausa' : 'musica'} className="size-6" />
+      {sonando ? (
+        <span className="ecualizador" aria-hidden>
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+      ) : (
+        <Icono nombre="musica" className="size-5" />
+      )}
+      <span className="hidden text-xs font-semibold tracking-wider text-white/90 uppercase sm:inline">
+        {sonando ? 'Música' : 'Pausa'}
       </span>
     </button>
   )

@@ -111,6 +111,8 @@ export interface Evento {
   }
   cuposPorDefecto: number
   musica?: string | null
+  /** Video cinematográfico de introducción (pantalla completa, sin controles) */
+  videoIntro?: { src: string; poster?: string; duracion?: number } | null
   cierre?: { titulo: string; texto?: string; firma?: string }
   og?: { titulo?: string; descripcion?: string; imagen?: string; colorTema?: string }
   secciones: SeccionId[]

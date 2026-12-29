@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Evento } from '../types'
 import { diaCorto, diaLargo, minutos } from '../lib/fecha'
-import { Aparecer, Cinta, Icono, Seccion } from './ui'
+import { gsap, useAnimacionScroll } from '../lib/animacion'
+import { Cinta, Icono, Seccion } from './ui'
 import textos from '../data/textos.json'
 
 /**
@@ -13,7 +14,23 @@ export function Cronograma({ evento }: { evento: Evento }) {
   const hoy = new Date().toISOString().slice(0, 10)
   const inicial = Math.max(0, dias.findIndex((d) => d.dia === hoy))
   const [activo, setActivo] = useState(inicial)
+  const gridRef = useRef<HTMLDivElement>(null)
   const nombreLugar = (id?: string) => evento.lugares.find((l) => l.id === id)?.nombre ?? id
+
+  useAnimacionScroll(gridRef, () => {
+    const el = gridRef.current
+    if (!el) return
+    gsap.from('.dia-card', {
+      opacity: 0,
+      y: 44,
+      rotateX: 12,
+      transformPerspective: 900,
+      duration: 0.75,
+      ease: 'power3.out',
+      stagger: 0.14,
+      scrollTrigger: { trigger: el, start: 'top 84%', once: true },
+    })
+  })
 
   const columnas = dias.length >= 3 ? 'lg:grid-cols-3' : dias.length === 2 ? 'lg:grid-cols-2' : ''
 
@@ -37,9 +54,9 @@ export function Cronograma({ evento }: { evento: Evento }) {
         ))}
       </div>
 
-      <div className={`grid gap-6 ${columnas}`}>
+      <div ref={gridRef} className={`escena-3d grid gap-6 ${columnas}`}>
         {dias.map((d, i) => (
-          <Aparecer key={d.dia} retraso={i * 120} className={`${i === activo ? 'block' : 'hidden'} lg:block`}>
+          <div key={d.dia} className={`dia-card will-change-transform ${i === activo ? 'block' : 'hidden'} lg:block`}>
             <article className="h-full overflow-hidden rounded-3xl bg-gradient-to-b from-celeste to-[color-mix(in_srgb,var(--c-celeste)_70%,var(--c-fondo))] shadow-2xl ring-2 ring-white/40">
               <header className="border-b border-white/25 px-6 pt-6 pb-4">
                 <p className="font-titulo text-2xl text-oro drop-shadow">{diaLargo(d.dia)}</p>
@@ -67,7 +84,7 @@ export function Cronograma({ evento }: { evento: Evento }) {
                   ))}
               </ol>
             </article>
-          </Aparecer>
+          </div>
         ))}
       </div>
     </Seccion>

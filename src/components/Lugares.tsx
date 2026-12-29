@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Evento, Lugar } from '../types'
 import { diaLargo } from '../lib/fecha'
 import { enlaceMapaEmbebido, enlaceMaps } from '../lib/enlaces'
-import { Aparecer, Cinta, Icono, Seccion } from './ui'
+import { gsap, useAnimacionScroll } from '../lib/animacion'
+import { Cinta, Icono, Seccion, Tarjeta3D } from './ui'
 import textos from '../data/textos.json'
 
 function TarjetaLugar({ lugar }: { lugar: Lugar }) {
@@ -53,14 +54,34 @@ function TarjetaLugar({ lugar }: { lugar: Lugar }) {
 }
 
 export function Lugares({ evento }: { evento: Evento }) {
+  const gridRef = useRef<HTMLDivElement>(null)
+
+  useAnimacionScroll(gridRef, () => {
+    const el = gridRef.current
+    if (!el) return
+    gsap.from('.lugar-card', {
+      opacity: 0,
+      y: 44,
+      rotateX: 12,
+      scale: 0.95,
+      transformPerspective: 900,
+      duration: 0.75,
+      ease: 'power3.out',
+      stagger: 0.12,
+      scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+    })
+  })
+
   return (
     <Seccion id="lugares" ancho="max-w-6xl">
       <Cinta>{textos.lugares.titulo}</Cinta>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {evento.lugares.map((l, i) => (
-          <Aparecer key={l.id} retraso={i * 100}>
-            <TarjetaLugar lugar={l} />
-          </Aparecer>
+      <div ref={gridRef} className="escena-3d grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {evento.lugares.map((l) => (
+          <div key={l.id} className="lugar-card h-full will-change-transform">
+            <Tarjeta3D className="relative h-full rounded-3xl">
+              <TarjetaLugar lugar={l} />
+            </Tarjeta3D>
+          </div>
         ))}
       </div>
     </Seccion>
