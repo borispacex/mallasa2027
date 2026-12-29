@@ -160,7 +160,7 @@ export function Seccion({
   ancho?: string
 }) {
   return (
-    <section id={id} className={`relative overflow-x-clip px-5 py-16 sm:px-8 md:py-24 ${className}`}>
+    <section id={id} className={`relative overflow-x-clip py-12 pr-8 pl-4 sm:px-8 md:py-20 ${className}`}>
       <div className={`mx-auto ${ancho}`}>{children}</div>
     </section>
   )
@@ -169,6 +169,21 @@ export function Seccion({
 const fondoWiphala = { backgroundImage: wiphalaUrl() }
 export function FranjaWiphala({ className = '' }: { className?: string }) {
   return <div aria-hidden className={`franja-wiphala ${className}`} style={fondoWiphala} />
+}
+
+/** Banda ornamental dorada con brillo animado (reemplaza los cuadritos wiphala en temas ceremoniales). */
+export function FranjaDorada({ className = '' }: { className?: string }) {
+  return (
+    <div aria-hidden className={`franja-dorada relative flex w-full items-center justify-center overflow-hidden ${className}`}>
+      <span className="h-[2px] flex-1 bg-gradient-to-r from-transparent via-oro/80 to-oro" />
+      <span className="mx-3 flex items-center gap-2 text-[10px] text-oro drop-shadow-[0_0_8px_var(--c-oro)]">
+        <span>✦</span>
+        <span className="text-xs">❖</span>
+        <span>✦</span>
+      </span>
+      <span className="h-[2px] flex-1 bg-gradient-to-l from-transparent via-oro/80 to-oro" />
+    </div>
+  )
 }
 
 /** Iconos simples en SVG (sin librerías). */

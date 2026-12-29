@@ -1,28 +1,13 @@
 import { useRef } from 'react'
 import type { Evento } from '../types'
-import { gsap, useAnimacionScroll } from '../lib/animacion'
+import { useRevelar3D } from '../lib/animacion'
 import { Cinta, Seccion, Tarjeta3D } from './ui'
 
 /** Fotos del lugar de la fiesta. El crédito (autor y licencia) queda visible si aplica. */
 export function Localidad({ evento }: { evento: Evento }) {
   const m = evento.sobreLocalidad
   const gridRef = useRef<HTMLDivElement>(null)
-
-  useAnimacionScroll(gridRef, () => {
-    const el = gridRef.current
-    if (!el) return
-    gsap.from('.foto-localidad', {
-      opacity: 0,
-      y: 24,
-      rotateX: 8,
-      scale: 0.96,
-      transformPerspective: 900,
-      duration: 0.55,
-      ease: 'power3.out',
-      stagger: 0.08,
-      scrollTrigger: { trigger: el, start: 'top 86%', once: true },
-    })
-  })
+  useRevelar3D(gridRef, '.foto-localidad', { y: 22, rotateX: 8, stagger: 0.08, duration: 0.52 })
 
   if (!m?.fotos.length) return null
 

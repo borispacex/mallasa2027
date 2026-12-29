@@ -120,9 +120,10 @@
       "id": "iglesia",
       "titulo": "Santa Misa",
       "nombre": "Iglesia \"Virgen de Candelaria\"",
-      "direccion": "Plaza Principal de Mallasa, La Paz",
+      "direccion": "Plaza 2 de Febrero, Mallasa, La Paz",
       "dia": "2027-02-02",
       "hora": "11:30",
+      "maps": "https://www.google.com/maps/search/?api=1&query=-16.56977257428055,-68.09018528266412",
       "imagen": "img/iglesia.webp"
     },
     {
@@ -131,15 +132,19 @@
       "nombre": "Salón de Eventos \"Periodista\"",
       "direccion": "Calle 3 de Mallasa, La Paz",
       "dia": "2027-02-02",
-      "hora": "14:00"
+      "hora": "14:00",
+      "maps": "https://www.google.com/maps/search/?api=1&query=-16.568574014992993,-68.0885680962711",
+      "imagen": "img/salon-periodista.webp"
     },
     {
       "id": "palco",
-      "titulo": "Entrada folklórica",
-      "nombre": "Palco oficial",
-      "direccion": "Plaza Principal de Mallasa, La Paz",
+      "titulo": "Plaza Principal",
+      "nombre": "Plaza 2 de Febrero",
+      "direccion": "Plaza 2 de Febrero, Mallasa, La Paz",
       "dia": "2027-02-02",
-      "hora": "15:30"
+      "hora": "15:30",
+      "maps": "https://www.google.com/maps/search/?api=1&query=-16.569295685596256,-68.09023490353043",
+      "imagen": "img/plaza-2-febrero.webp"
     }
   ],
   "sobreLocalidad": {
@@ -284,7 +289,7 @@
     "titulo": "Preste Virgen de Candelaria 2027 · Mallasa",
     "descripcion": "Con fe y devoción, José Aurelio Vargas Fernández, Reyna Isabel Paucara de Vargas e hijos le invitan a la Gran Fiesta en honor a la Virgen de Candelaria.",
     "imagen": "og-v3.jpg",
-    "colorTema": "#005e27"
+    "colorTema": "#064420"
   },
   "secciones": [
     "portada",

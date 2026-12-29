@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Evento, Invitado } from '../types'
 import { ScrollTrigger } from '../lib/animacion'
-import { FranjaWiphala, Icono } from './ui'
+import { FranjaDorada, Icono, Ornamento } from './ui'
 import { Mixtura } from './Mixtura'
 import textos from '../data/textos.json'
 
@@ -15,10 +15,12 @@ export function Sobre({
   evento,
   invitado,
   alAbrir,
+  alTerminar,
 }: {
   evento: Evento
   invitado: Invitado
   alAbrir: () => void
+  alTerminar?: () => void
 }) {
   const [fase, setFase] = useState<Fase>('sobre')
   const [paso, setPaso] = useState(0)
@@ -55,12 +57,13 @@ export function Sobre({
     }
   }, [fase, duracionMs, terminarIntro])
 
-  // Limpia el overlay al terminar la transición de salida
+  // Limpia el overlay al terminar la transición de salida y avisa al DeckZ
   useEffect(() => {
     if (fase !== 'saliendo') return
+    alTerminar?.()
     const id = setTimeout(() => setFase('oculto'), 950)
     return () => clearTimeout(id)
-  }, [fase])
+  }, [fase, alTerminar])
 
   // El sobre desaparece, pero la mixtura sigue cayendo sobre la invitación
   if (fase === 'oculto') return <Mixtura />
@@ -204,60 +207,55 @@ export function Sobre({
           </div>
         )}
 
-        {/* Pantalla inicial del sobre (compacta para caber sin scroll en celular) */}
+        {/* Pantalla inicial minimalista y ultra-liviana (sin recuadro Señor(a), cabe sin scroll en cualquier móvil) */}
         {!enIntro && (
           <>
-            <FranjaWiphala className="sobre-contenido relative z-10 shrink-0" />
-            <div className="sobre-contenido relative z-10 m-auto flex w-full max-w-md flex-col items-center px-5 py-6 text-center">
-              <div className="panel-vidrio flex w-full flex-col items-center rounded-3xl px-5 py-6 sm:px-7 sm:py-7">
-                <p className="text-[11px] font-semibold tracking-[0.28em] text-oro uppercase">
-                  {evento.titulo} · {evento.localidad}
+            <FranjaDorada className="sobre-contenido relative z-10 shrink-0 px-6 pt-4" />
+            <div className="sobre-contenido relative z-10 m-auto flex w-full max-w-lg flex-col items-center px-6 py-8 text-center">
+              <p className="text-[11px] font-semibold tracking-[0.28em] text-oro uppercase">
+                ✦ {evento.titulo} · {evento.localidad} ✦
+              </p>
+
+              {evento.fraternidad && (
+                <h1 className="titulo-festivo mt-4 text-[clamp(2.1rem,8.5vw,3.8rem)]">
+                  {evento.fraternidad.nombre}
+                </h1>
+              )}
+
+              {evento.fraternidad?.lema && (
+                <p className="mt-2.5 text-xs font-bold tracking-[0.28em] text-oro/90 uppercase">
+                  {evento.fraternidad.lema}
                 </p>
+              )}
 
-                {evento.imagenPortada && (
-                  <div className="relative mt-4 w-28 sm:w-36">
-                    <div className="absolute -inset-1.5 rounded-t-full bg-gradient-to-b from-oro via-oro-oscuro to-transparent opacity-80" />
-                    <div className="relative aspect-[3/4] w-full overflow-hidden rounded-t-full bg-[radial-gradient(circle_at_50%_40%,rgb(247_208_96/0.35),var(--c-fondo)_78%)] p-1.5">
-                      <img
-                        src={evento.imagenPortada}
-                        alt={evento.advocacion}
-                        className="size-full object-contain object-bottom drop-shadow-[0_6px_12px_rgba(0,0,0,0.5)]"
-                      />
-                    </div>
-                  </div>
-                )}
+              <Ornamento className="my-5" />
 
-                {evento.fraternidad && (
-                  <h1 className="titulo-festivo mt-4 text-2xl sm:text-3xl">{evento.fraternidad.nombre}</h1>
-                )}
-                <p className="mt-1 font-serif text-base italic text-white/85">{evento.lema}</p>
+              <p className="max-w-sm font-serif text-xl italic text-white/95 sm:text-2xl">{evento.lema}</p>
 
-                {/* Etiqueta "Señor(a): ... Presente" con radio anidado concéntrico */}
-                <div className="mt-5 w-full rounded-xl border border-oro/45 bg-pergamino/95 px-4 py-3 text-left text-tinta shadow-lg">
-                  <div className="flex items-baseline justify-between">
-                    <p className="font-script text-xl text-rojo">{textos.sobre.saludo}</p>
-                    <p className="font-script text-lg text-rojo/85">{textos.sobre.presente}</p>
-                  </div>
-                  <p className="mt-0.5 border-b border-dotted border-tinta/35 pb-1 font-serif text-xl font-bold">
-                    {invitado.nombre ?? textos.sobre.invitadoGeneral}
-                  </p>
-                  {invitado.nombre && (
-                    <p className="mt-1.5 text-center text-xs font-semibold text-tinta/80">
-                      {textos.cupos.antes} <span className="font-bold text-rojo">{invitado.cupos}</span>{' '}
-                      {invitado.cupos === 1 ? textos.cupos.lugar : textos.cupos.lugares} {textos.cupos.despues}
-                    </p>
-                  )}
-                </div>
+              {/* Saludo personalizado discreto solo cuando el enlace trae invitado (?n= o ?i=) */}
+              {invitado.nombre && (
+                <p className="mt-5 rounded-full border border-oro/40 bg-black/30 px-4 py-1.5 text-xs font-medium text-white/90 backdrop-blur-sm sm:text-sm">
+                  {textos.portada.paraInvitado} <strong className="text-oro">{invitado.nombre}</strong>
+                  {' · '}
+                  <span className="text-white/80">
+                    {invitado.cupos} {invitado.cupos === 1 ? textos.cupos.lugar : textos.cupos.lugares}
+                  </span>
+                </p>
+              )}
 
-                <button type="button" onClick={abrir} className="boton-oro mt-6 w-full cursor-pointer text-base sm:w-auto sm:px-8">
-                  <Icono nombre="sobre" /> {textos.sobre.abrir}
-                </button>
-                {evento.musica && (
-                  <p className="mt-2.5 text-[11px] tracking-wide text-white/70">{textos.sobre.avisoMusica}</p>
-                )}
-              </div>
+              <button
+                type="button"
+                onClick={abrir}
+                className="boton-oro mt-8 min-h-12 cursor-pointer px-8 text-base sm:text-lg"
+              >
+                <Icono nombre="sobre" className="size-5" /> {textos.sobre.abrir}
+              </button>
+
+              {evento.musica && (
+                <p className="mt-3 text-[11px] tracking-wider text-white/75">{textos.sobre.avisoMusica}</p>
+              )}
             </div>
-            <FranjaWiphala className="sobre-contenido relative z-10 shrink-0" />
+            <FranjaDorada className="sobre-contenido relative z-10 shrink-0 px-6 pb-4" />
           </>
         )}
       </div>

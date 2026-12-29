@@ -7,8 +7,11 @@ export const enlaceMaps = (direccion: string, maps?: string) =>
     ? maps
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion)}`
 
-export const enlaceMapaEmbebido = (direccion: string) =>
-  `https://www.google.com/maps?q=${encodeURIComponent(direccion)}&output=embed`
+export const enlaceMapaEmbebido = (direccion: string, maps?: string) => {
+  const coords = maps?.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/)
+  const consulta = coords ? `${coords[1]},${coords[2]}` : direccion
+  return `https://www.google.com/maps?q=${encodeURIComponent(consulta)}&z=17&output=embed`
+}
 
 // ---------- Calendario ----------
 const utc = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
@@ -66,11 +69,11 @@ export function descargarIcs(d: DatosCalendario, archivo: string) {
 }
 
 /** Reproductor incrustado de un video de TikTok o YouTube. null si el enlace no se reconoce. */
-export function enlaceReproductor(url: string): { src: string; vertical: boolean } | null {
+export function enlaceReproductor(url: string): { src: string; vertical: boolean; plataforma: 'tiktok' | 'youtube' } | null {
   const tiktok = url.match(/tiktok\.com\/.*\/video\/(\d+)/)
-  if (tiktok) return { src: `https://www.tiktok.com/player/v1/${tiktok[1]}?autoplay=1`, vertical: true }
+  if (tiktok) return { src: `https://www.tiktok.com/embed/v2/${tiktok[1]}`, vertical: true, plataforma: 'tiktok' }
   const youtube = url.match(/(?:youtu\.be\/|youtube\.com\/watch\?v=)([\w-]{11})/)
   if (youtube)
-    return { src: `https://www.youtube-nocookie.com/embed/${youtube[1]}?autoplay=1`, vertical: false }
+    return { src: `https://www.youtube-nocookie.com/embed/${youtube[1]}?autoplay=1`, vertical: false, plataforma: 'youtube' }
   return null
 }

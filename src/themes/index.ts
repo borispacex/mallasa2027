@@ -46,7 +46,7 @@ export const temas: Record<string, Tema> = {
       cuerpo: "'Montserrat', system-ui, sans-serif",
       serif: "'Cormorant Garamond', Georgia, serif",
     },
-    wiphala: true,
+    wiphala: false,
     brillo: true,
   },
   // Inspirado en las invitaciones impresas de preste paceñas:
@@ -72,7 +72,7 @@ export const temas: Record<string, Tema> = {
       cuerpo: "'Montserrat', system-ui, sans-serif",
       serif: "'Cormorant Garamond', Georgia, serif",
     },
-    wiphala: true,
+    wiphala: false,
     brillo: true,
   },
   'preste-dorado': {
@@ -96,7 +96,7 @@ export const temas: Record<string, Tema> = {
       cuerpo: "'Montserrat', system-ui, sans-serif",
       serif: "'Cormorant Garamond', Georgia, serif",
     },
-    wiphala: true,
+    wiphala: false,
     brillo: true,
   },
   'floral-terracota': {

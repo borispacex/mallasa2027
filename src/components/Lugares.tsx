@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { Evento, Lugar } from '../types'
 import { diaLargo } from '../lib/fecha'
 import { enlaceMapaEmbebido, enlaceMaps } from '../lib/enlaces'
-import { gsap, useAnimacionScroll } from '../lib/animacion'
+import { useRevelar3D } from '../lib/animacion'
 import { Cinta, Icono, Seccion, Tarjeta3D } from './ui'
 import textos from '../data/textos.json'
 
@@ -60,7 +60,7 @@ function TarjetaLugar({ lugar }: { lugar: Lugar }) {
             )}
             <iframe
               title={`Mapa de ${lugar.nombre}`}
-              src={enlaceMapaEmbebido(lugar.direccion)}
+              src={enlaceMapaEmbebido(lugar.direccion, lugar.maps)}
               onLoad={() => setCargandoMapa(false)}
               className="size-full border-0"
               loading="lazy"
@@ -70,14 +70,14 @@ function TarjetaLugar({ lugar }: { lugar: Lugar }) {
         )}
 
         <div className="mt-auto flex flex-wrap gap-2.5 pt-6">
-          <a href={enlaceMaps(lugar.direccion, lugar.maps)} target="_blank" rel="noopener" className="boton-oro !py-2.5 !px-5 text-xs">
+          <a href={enlaceMaps(lugar.direccion, lugar.maps)} target="_blank" rel="noopener" className="boton-oro min-h-11 !py-2.5 !px-5 text-xs">
             <Icono nombre="ubicacion" className="size-4" /> {textos.lugares.comoLlegar}
           </a>
           {!mapa && (
             <button
               type="button"
               onClick={() => setMapa(true)}
-              className="boton-borde cursor-pointer !py-2.5 !px-4 text-xs text-white"
+              className="boton-borde min-h-11 cursor-pointer !py-2.5 !px-4 text-xs text-white"
             >
               {textos.lugares.verMapa}
             </button>
@@ -90,22 +90,7 @@ function TarjetaLugar({ lugar }: { lugar: Lugar }) {
 
 export function Lugares({ evento }: { evento: Evento }) {
   const gridRef = useRef<HTMLDivElement>(null)
-
-  useAnimacionScroll(gridRef, () => {
-    const el = gridRef.current
-    if (!el) return
-    gsap.from('.lugar-card', {
-      opacity: 0,
-      y: 24,
-      rotateX: 8,
-      scale: 0.96,
-      transformPerspective: 900,
-      duration: 0.55,
-      ease: 'power3.out',
-      stagger: 0.08,
-      scrollTrigger: { trigger: el, start: 'top 86%', once: true },
-    })
-  })
+  useRevelar3D(gridRef, '.lugar-card', { y: 22, rotateX: 8, stagger: 0.08, duration: 0.52 })
 
   return (
     <Seccion id="lugares" ancho="max-w-6xl">

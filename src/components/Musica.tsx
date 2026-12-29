@@ -52,7 +52,7 @@ export function Musica({ audio }: { audio: RefObject<HTMLAudioElement | null> })
   }
 
   return (
-    <div className="panel-vidrio fixed right-4 bottom-4 z-40 flex items-center gap-1 rounded-full p-1 text-oro md:right-7 md:bottom-7">
+    <div className="fixed right-4 bottom-4 z-40 flex items-center gap-1 rounded-full border border-oro/65 bg-fondo/95 p-1 text-oro shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur-md md:right-7 md:bottom-7">
       {mostrarVolumen && (
         <div className="tab-panel-entrar flex items-center gap-2.5 pr-1 pl-3">
           <input
@@ -63,7 +63,7 @@ export function Musica({ audio }: { audio: RefObject<HTMLAudioElement | null> })
             value={volumen}
             onChange={cambiarVolumen}
             aria-label="Volumen de la música"
-            className="slider-oro w-24 cursor-pointer sm:w-28"
+            className="slider-oro w-20 cursor-pointer sm:w-28"
           />
           <span className="w-8 text-right text-[11px] font-bold text-white/90 tabular-nums">
             {volumen}%

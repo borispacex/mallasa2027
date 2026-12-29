@@ -1,41 +1,54 @@
 import { useEffect, useState } from 'react'
-import type { Evento, SeccionId } from '../types'
-import textos from '../data/textos.json'
+import type { Evento } from '../types'
+import type { ItemSeccion } from './IndicadorLateral'
 
-const ETIQUETAS: Partial<Record<SeccionId, string>> = textos.menu
-
-/** Menú superior fijo. Solo en desktop (en celular se navega con scroll). */
-export function Navegacion({ evento }: { evento: Evento }) {
+/** Cabecera minimalista flotante: muestra la marca y la sección actual al bajar el scroll. */
+export function Navegacion({
+  evento,
+  items,
+  activo,
+  alIr,
+}: {
+  evento: Evento
+  items: ItemSeccion[]
+  activo: number
+  alIr: (id: string) => void
+}) {
   const [visible, setVisible] = useState(false)
   useEffect(() => {
-    const f = () => setVisible(window.scrollY > window.innerHeight * 0.6)
+    const f = () => setVisible(window.scrollY > window.innerHeight * 0.35)
     f()
     window.addEventListener('scroll', f, { passive: true })
     return () => window.removeEventListener('scroll', f)
   }, [])
 
-  const items = evento.secciones.filter((s) => ETIQUETAS[s])
+  const actual = items[activo]
   return (
     <nav
-      aria-label="Secciones"
-      className={`fixed inset-x-0 top-0 z-30 hidden border-b border-oro/20 bg-fondo/80 backdrop-blur-md transition-transform duration-300 md:block ${
-        visible ? 'translate-y-0' : '-translate-y-full'
+      aria-label="Encabezado"
+      className={`pointer-events-none fixed inset-x-0 top-3 z-30 hidden items-center justify-between px-7 transition-all duration-300 md:flex ${
+        visible ? 'translate-y-0 opacity-100' : '-translate-y-4 opacity-0'
       }`}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-8 py-3.5">
-        <a href="#portada" className="titulo-oro text-xl tracking-wide">
+      <button
+        type="button"
+        onClick={() => alIr('portada')}
+        className="panel-vidrio pointer-events-auto cursor-pointer rounded-full px-4 py-1.5 transition active:scale-[0.97]"
+      >
+        <span className="titulo-oro text-base tracking-wide">
           {evento.advocacion} {evento.anio}
-        </a>
-        <ul className="flex gap-7 text-xs font-semibold tracking-[0.18em] text-white/85 uppercase">
-          {items.map((s) => (
-            <li key={s}>
-              <a href={`#${s}`} className="transition hover:text-oro">
-                {ETIQUETAS[s]}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+        </span>
+      </button>
+
+      {actual && (
+        <div className="panel-vidrio flex items-center gap-2.5 rounded-full px-4 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-white/90 uppercase">
+          <span className="font-bold text-oro tabular-nums">
+            {String(activo + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+          </span>
+          <span className="text-oro/50">·</span>
+          <span>{actual.etiqueta}</span>
+        </div>
+      )}
     </nav>
   )
 }

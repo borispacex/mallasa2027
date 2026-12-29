@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Artista, Evento } from '../types'
 import { enlaceReproductor } from '../lib/enlaces'
 import { diaCorto } from '../lib/fecha'
-import { gsap, useAnimacionScroll } from '../lib/animacion'
+import { useRevelar3D } from '../lib/animacion'
 import textos from '../data/textos.json'
 import { Aparecer, Cinta, Icono, Seccion, Tarjeta3D } from './ui'
 
@@ -32,9 +33,9 @@ function ModalVideo({ artista, cerrar }: { artista: Artista; cerrar: () => void 
     }
   }, [cerrar])
 
-  return (
+  return createPortal(
     <div
-      className="modal-fondo fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+      className="modal-fondo fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={artista.nombre}
@@ -78,22 +79,25 @@ function ModalVideo({ artista, cerrar }: { artista: Artista; cerrar: () => void 
           <iframe
             title={artista.nombre}
             src={video.src}
-            allow="autoplay; encrypted-media; fullscreen"
-            allowFullScreen
+            allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+            referrerPolicy="strict-origin-when-cross-origin"
             onLoad={() => setCargando(false)}
-            className={`block w-full border-0 bg-black ${video.vertical ? 'h-[70dvh]' : 'aspect-video'}`}
+            className={`block w-full border-0 bg-black ${video.vertical ? 'h-[68dvh] max-h-[600px]' : 'aspect-video'}`}
           />
         </div>
-        <a
-          href={artista.enlace}
-          target="_blank"
-          rel="noopener"
-          className="block min-h-11 p-3 text-center text-sm text-white/85 underline underline-offset-4"
-        >
-          {textos.artistas.abrirFuera}
-        </a>
+        <div className="flex items-center justify-center border-t border-oro/20 p-3">
+          <a
+            href={artista.enlace}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="boton-oro min-h-11 !py-2 !px-5 text-xs"
+          >
+            {video.plataforma === 'tiktok' ? 'Abrir video en TikTok' : textos.artistas.abrirFuera}
+          </a>
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
@@ -102,22 +106,7 @@ export function Artistas({ evento }: { evento: Evento }) {
   const [abierto, setAbierto] = useState<Artista | null>(null)
   const cerrar = useCallback(() => setAbierto(null), [])
   const gridRef = useRef<HTMLDivElement>(null)
-
-  useAnimacionScroll(gridRef, () => {
-    const el = gridRef.current
-    if (!el) return
-    gsap.from('.artista-card', {
-      opacity: 0,
-      y: 22,
-      rotateX: 10,
-      scale: 0.96,
-      transformPerspective: 900,
-      duration: 0.52,
-      ease: 'power3.out',
-      stagger: 0.05,
-      scrollTrigger: { trigger: el, start: 'top 86%', once: true },
-    })
-  })
+  useRevelar3D(gridRef, '.artista-card', { y: 20, rotateX: 8, stagger: 0.05, duration: 0.5 })
 
   if (!a?.lista.length) return null
   return (
@@ -125,7 +114,7 @@ export function Artistas({ evento }: { evento: Evento }) {
       <Aparecer>
         <Cinta subtitulo="Estará amenizada por">{a.titulo}</Cinta>
       </Aparecer>
-      <div ref={gridRef} className="escena-3d grid grid-cols-2 gap-4 md:grid-cols-3 lg:gap-7">
+      <div ref={gridRef} className="escena-3d grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:gap-7">
         {a.lista.map((art, i) => {
           const conVideo = !!art.enlace && !!enlaceReproductor(art.enlace)
           const etiqueta = [art.tipo, art.dia && diaCorto(art.dia)].filter(Boolean).join(' · ')
@@ -133,9 +122,9 @@ export function Artistas({ evento }: { evento: Evento }) {
             <div key={i} className="artista-card will-change-transform">
               <Tarjeta3D className="relative rounded-3xl">
                 <article
-                  className={`afiche group relative aspect-[3/4] overflow-hidden rounded-3xl ${
+                  className={`afiche escenario-vivo group relative aspect-[3/4] overflow-hidden rounded-3xl ${
                     art.recorte
-                      ? 'bg-[radial-gradient(circle_at_50%_36%,rgb(255_212_59/0.3),var(--c-fondo2)_58%,var(--c-fondo))]'
+                      ? 'bg-[radial-gradient(circle_at_50%_34%,rgb(255_220_85/0.46),var(--c-fondo2)_54%,var(--c-fondo))]'
                       : 'bg-fondo'
                   }`}
                 >
@@ -159,7 +148,7 @@ export function Artistas({ evento }: { evento: Evento }) {
                     <>
                       <h3 className="sr-only">{art.nombre}</h3>
                       {etiqueta && (
-                        <p className="absolute top-3 left-3 z-10 rounded-full border border-oro/40 bg-fondo/80 px-2.5 py-0.5 text-[10px] font-bold tracking-widest text-oro uppercase backdrop-blur-sm">
+                        <p className="absolute top-2.5 left-2.5 z-10 rounded-full border border-oro/40 bg-fondo/80 px-2 py-0.5 text-[9px] font-bold tracking-widest text-oro uppercase backdrop-blur-sm sm:top-3 sm:left-3 sm:px-2.5 sm:text-[10px]">
                           {etiqueta}
                         </p>
                       )}
@@ -185,7 +174,7 @@ export function Artistas({ evento }: { evento: Evento }) {
                           : 'absolute inset-0 z-20 flex cursor-pointer items-center justify-center'
                       }
                     >
-                      <span className={art.recorte ? 'boton-play !size-11 !text-sm' : 'boton-play'}>
+                      <span className={art.recorte ? 'boton-play !size-9 !text-xs sm:!size-11 sm:!text-sm' : 'boton-play'}>
                         ▶
                       </span>
                     </button>

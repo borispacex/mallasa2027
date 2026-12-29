@@ -1,6 +1,6 @@
 ---
 name: invitacion-preste
-description: Contenido, vocabulario y estética de invitaciones de preste (fiesta patronal andina de La Paz, Bolivia) - prestes y pasantes, recibientes, fraternidad, cronograma folklórico, misa y recepción.
+description: Contenido, vocabulario y estética de invitaciones de preste (fiesta patronal andina de La Paz, Bolivia) - prestes y pasantes, recibientes, fraternidad, cronograma, misa y recepción.
 ---
 
 # Invitación de preste (La Paz, Bolivia)
@@ -8,6 +8,7 @@ description: Contenido, vocabulario y estética de invitaciones de preste (fiest
 Usar junto con el skill `invitacion-digital`, que explica la plantilla técnica.
 
 ## Qué es un preste
+
 Fiesta patronal andina en honor a un santo o advocación de la Virgen (Candelaria, Copacabana,
 Carmen, Gran Poder, Señor de Mayo...). Una pareja asume el cargo de **Prestes** o **Pasantes**
 del año: costean y organizan la misa, la entrada folklórica con su **fraternidad**, los grupos
@@ -16,6 +17,7 @@ La invitación se entrega a familia, compadres, fraternos y vecinos con la fórm
 "Señor(a): ... Presente.-".
 
 ## Vocabulario (escribirlo así)
+
 - Prestes y Pasantes {año}; Recibientes {año + 1}; "e hijos: ...".
 - Fraternidad + danza (Cullaguada, Morenada, Llamerada, Diablada, Caporales, Tobas...) y su lema
   ("Directo al Triunfo").
@@ -29,14 +31,16 @@ La invitación se entrega a familia, compadres, fraternos y vecinos con la fórm
   "Estaremos amenizados con los mejores artistas del momento", "Agradecimiento".
 
 ## Secciones (orden habitual)
+
 Sobre con "Señor(a): ... Presente.-" y cupos → Portada (imagen de la advocación, fraternidad,
 lema, Prestes y Pasantes) → Cuenta regresiva a la misa → Texto de invitación (pergamino) →
-Oración a la advocación (pergamino) → Cronograma folklórico por día → Lugares (iglesia,
+Oración a la advocación (pergamino) → Cronograma por día → Lugares (iglesia,
 domicilio de los prestes, palco) → Artistas y bandas → Recomendaciones → Fotos del recuerdo →
 Confirmación (por día) → Calendario → Agradecimiento → Auspiciadores ("Nos acompañan":
 sastrerías, bordados, polleras, con teléfono) → Recibientes y "¡Los esperamos!".
 
 ## Estética (tema `preste-candelaria`)
+
 Tomada de las invitaciones impresas paceñas: azul rey con celeste, títulos amarillos con
 contorno rojo (`titulo-festivo`), cintas blancas con letra script roja (`Cinta`), pergaminos
 dorados con rollos (`pergamino`), franjas de wiphala (`FranjaWiphala`), brillo holográfico
@@ -44,6 +48,7 @@ tipo papel tornasol (`brillo`) y resplandor dorado detrás de la imagen de la Vi
 rojo de acento. Para eventos nocturnos o de gala, tema `preste-dorado`.
 
 ## Cuidados con el contenido
+
 - Revisar con el cliente nombres completos y apellidos (es lo que más se corrige) y el orden
   "Nombre del Preste" y "Nombre de la Prestera".
 - Los días de la semana los calcula la plantilla: no copiar "JUEVES 1 DE FEBRERO" de años

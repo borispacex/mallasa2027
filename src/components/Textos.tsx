@@ -1,33 +1,17 @@
 import { useRef } from 'react'
 import type { Evento } from '../types'
-import { gsap, useAnimacionScroll } from '../lib/animacion'
+import { useRevelar3D } from '../lib/animacion'
 import { Aparecer, Cinta, Ornamento, Seccion } from './ui'
 
 function Pergamino({ children, titulo }: { children: React.ReactNode; titulo?: string }) {
   const ref = useRef<HTMLDivElement>(null)
-
-  useAnimacionScroll(ref, () => {
-    const el = ref.current
-    if (!el) return
-    gsap.fromTo(
-      el,
-      { opacity: 0.25, y: 50, rotateX: 14, scale: 0.95, transformPerspective: 1000, transformOrigin: '50% 100%' },
-      {
-        opacity: 1,
-        y: 0,
-        rotateX: 0,
-        scale: 1,
-        ease: 'power2.out',
-        scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 48%', scrub: 0.6 },
-      },
-    )
-  })
+  useRevelar3D(ref, undefined, { y: 24, rotateX: 8, duration: 0.55 })
 
   return (
     <div className="escena-3d">
       <div
         ref={ref}
-        className="pergamino mx-auto max-w-2xl px-7 py-10 text-center will-change-transform sm:px-14 sm:py-14"
+        className="pergamino mx-auto max-w-2xl px-5 py-8 text-center sm:px-14 sm:py-14"
       >
         <div className="mb-5 flex items-center justify-center gap-3 text-oro-oscuro" aria-hidden>
           <span className="h-px w-10 bg-oro-oscuro/45 sm:w-16" />
@@ -59,7 +43,7 @@ export function Invitacion({ evento }: { evento: Evento }) {
         {evento.anfitriones.subtitulo && (
           <p className="mt-0.5 font-serif text-lg font-semibold italic text-rojo">{evento.anfitriones.subtitulo}</p>
         )}
-        <div className="mt-7 space-y-4 font-serif text-xl leading-relaxed text-tinta/90 sm:text-[1.4rem]">
+        <div className="mt-6 space-y-4 font-serif text-lg leading-relaxed text-tinta/90 sm:mt-7 sm:text-[1.4rem]">
           {evento.textoInvitacion.map((p, i) => (
             <p key={i}>{p}</p>
           ))}

@@ -1,4 +1,4 @@
-import { useMemo, useRef, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import datos from './data/evento.json'
 import type { Evento, SeccionId } from './types'
 import { aplicarTema } from './themes'
@@ -7,6 +7,7 @@ import { validarEvento } from './lib/validar'
 import { Sobre } from './components/Sobre'
 import { Musica } from './components/Musica'
 import { Navegacion } from './components/Navegacion'
+import { IndicadorLateral, type ItemSeccion } from './components/IndicadorLateral'
 import { Portada } from './components/Portada'
 import { CuentaRegresiva } from './components/CuentaRegresiva'
 import { TarjetaLibro } from './components/TarjetaLibro'
@@ -18,7 +19,8 @@ import { Artistas } from './components/Artistas'
 import { Galeria } from './components/Galeria'
 import { Confirmacion } from './components/Confirmacion'
 import { Auspiciadores, Calendario } from './components/Extras'
-import { FranjaWiphala, ProgresoScroll } from './components/ui'
+import { FranjaDorada, ProgresoScroll } from './components/ui'
+import { LuzCandelariaCanvas } from './components/LuzCandelariaCanvas'
 
 const evento = datos as Evento
 aplicarTema(evento.tema)
@@ -27,16 +29,40 @@ if (import.meta.env.DEV) {
   const avisos = validarEvento(evento)
   if (avisos.length) {
     console.groupCollapsed(`evento.json: ${avisos.length} observaciones`)
-    avisos.forEach((a) => (a.nivel === 'error' ? console.error : console.warn)(`[${a.campo}] ${a.mensaje}`))
+    avisos.forEach((a) =>
+      (a.nivel === 'error' ? console.error : console.warn)(`[${a.campo}] ${a.mensaje}`),
+    )
     console.groupEnd()
   }
+}
+
+const ETIQUETAS_MENU: Record<SeccionId, string> = {
+  portada: 'Portada',
+  cuenta: 'Cuenta',
+  invitacion: 'Invitación',
+  oracion: 'Oración',
+  cronograma: 'Programa',
+  lugares: 'Lugares',
+  mallasa: 'Mallasa',
+  artistas: 'Artistas',
+  recomendaciones: 'Notas',
+  galeria: 'Fotos',
+  confirmacion: 'Confirmar',
+  calendario: 'Agenda',
+  agradecimiento: 'Gratitud',
+  auspiciadores: 'Auspician',
+  tarjeta: 'Tarjeta',
+  cierre: 'Cierre',
 }
 
 export default function App() {
   const invitado = useMemo(() => leerInvitado(location.search, evento.cuposPorDefecto), [])
   const audio = useRef<HTMLAudioElement>(null)
+  const [abierto, setAbierto] = useState(false)
+  const [activo, setActivo] = useState(0)
 
   const abrir = () => {
+    setAbierto(true)
     const a = audio.current
     if (!a) return
     a.volume = 0.4
@@ -44,6 +70,41 @@ export default function App() {
       /* sin archivo de música o el navegador lo bloqueó: se sigue sin audio */
     })
   }
+
+  const itemsMenu = useMemo<ItemSeccion[]>(
+    () =>
+      evento.secciones
+        .filter((id) => id !== 'cuenta' && id !== 'calendario')
+        .map((id) => ({ id, etiqueta: ETIQUETAS_MENU[id] })),
+    [],
+  )
+
+  // Detecta la sección visible mientras el usuario hace scroll libremente
+  useEffect(() => {
+    if (!abierto) return
+    const actualizar = () => {
+      const mitad = window.innerHeight * 0.42
+      let indice = 0
+      itemsMenu.forEach((item, i) => {
+        const el = document.getElementById(item.id)
+        if (el && el.getBoundingClientRect().top <= mitad) indice = i
+      })
+      setActivo(indice)
+    }
+    actualizar()
+    window.addEventListener('scroll', actualizar, { passive: true })
+    window.addEventListener('resize', actualizar, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', actualizar)
+      window.removeEventListener('resize', actualizar)
+    }
+  }, [abierto, itemsMenu])
+
+  const irASeccion = useCallback((id: string) => {
+    const el = document.getElementById(id)
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [])
 
   const secciones: Record<SeccionId, ReactNode> = {
     portada: <Portada evento={evento} invitado={invitado} />,
@@ -67,20 +128,26 @@ export default function App() {
   return (
     <>
       <div className="fondo-fijo" aria-hidden />
-      <ProgresoScroll />
-      {evento.musica && <audio ref={audio} src={evento.musica} loop preload="auto" />}
+      <LuzCandelariaCanvas />
+      {abierto && <ProgresoScroll />}
+      {evento.musica && <audio ref={audio} src={evento.musica} loop preload="metadata" />}
       <Sobre evento={evento} invitado={invitado} alAbrir={abrir} />
-      <Navegacion evento={evento} />
-      <main className="overflow-x-clip">
-        {evento.secciones.map((id) => (
-          <div key={id}>{secciones[id]}</div>
-        ))}
-      </main>
-      <footer className="overflow-x-clip pb-24 text-center text-xs text-white/80">
-        <FranjaWiphala className="mb-6" />
-        {evento.fraternidad?.nombre} · {evento.localidad} · {evento.anio}
-      </footer>
-      {evento.musica && <Musica audio={audio} />}
+      {abierto && (
+        <>
+          <Navegacion evento={evento} items={itemsMenu} activo={activo} alIr={irASeccion} />
+          <IndicadorLateral items={itemsMenu} activo={activo} alIr={irASeccion} />
+          <main className="relative z-10 overflow-x-clip">
+            {evento.secciones.map((id) => (
+              <div key={id}>{secciones[id]}</div>
+            ))}
+          </main>
+          <footer className="relative z-10 overflow-x-clip pb-24 text-center text-xs text-white/80">
+            <FranjaDorada className="mb-6 px-6" />
+            {evento.fraternidad?.nombre} · {evento.anio}
+          </footer>
+          {evento.musica && <Musica audio={audio} />}
+        </>
+      )}
     </>
   )
 }
