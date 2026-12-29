@@ -37,21 +37,21 @@ if (import.meta.env.DEV) {
 }
 
 const ETIQUETAS_MENU: Record<SeccionId, string> = {
-  portada: 'Portada',
+  portada: 'Inicio',
   cuenta: 'Cuenta',
   invitacion: 'Invitación',
   oracion: 'Oración',
-  cronograma: 'Programa',
-  lugares: 'Lugares',
+  cronograma: 'Cronograma',
+  lugares: 'Ubicaciones',
   mallasa: 'Mallasa',
-  artistas: 'Artistas',
+  artistas: 'Cartelera',
   recomendaciones: 'Notas',
   galeria: 'Fotos',
   confirmacion: 'Confirmar',
   calendario: 'Agenda',
-  agradecimiento: 'Gratitud',
-  auspiciadores: 'Auspician',
-  tarjeta: 'Tarjeta',
+  agradecimiento: 'Agradecimiento',
+  auspiciadores: 'Producción',
+  tarjeta: 'Nuestra invitación',
   cierre: 'Cierre',
 }
 

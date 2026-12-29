@@ -147,24 +147,6 @@
       "imagen": "img/plaza-2-febrero.webp"
     }
   ],
-  "sobreLocalidad": {
-    "titulo": "Mallasa, La Paz",
-    "texto": "Nuestra fiesta se celebra en Mallasa, La Paz, Bolivia.",
-    "fotos": [
-      {
-        "src": "img/dron-mallasa.webp",
-        "pie": "Vista aérea de Mallasa"
-      },
-      {
-        "src": "img/dron-mallasa-2.webp",
-        "pie": "Valle y calles de Mallasa"
-      },
-      {
-        "src": "img/dron-mallasa-3.webp",
-        "pie": "Panorámica de nuestra localidad"
-      }
-    ]
-  },
   "artistas": {
     "titulo": "Nuestra Cartelera Musical",
     "lista": [
@@ -244,21 +226,33 @@
     ]
   },
   "auspiciadores": {
-    "titulo": "Nos acompañan",
+    "titulo": "Vestimenta, Sonido, Filmación",
     "lista": [
       {
-        "nombre": "Internacional Artesanías en Bordados \"Real Andina\"",
-        "rubro": "Especialidad en trajes de Cullaguada y bordados"
+        "categoria": "Bordados",
+        "nombre": "Real Andina",
+        "rubro": "Fletado de trajes · Kullawada",
+        "telefono": "59171997258",
+        "imagen": "img/servicios/real-andina.webp"
       },
       {
-        "nombre": "Diseño y Creaciones \"Kantutita\"",
-        "rubro": "Diseño y creaciones folklóricas",
+        "categoria": "Vestimenta",
+        "nombre": "Kantutita",
+        "rubro": "Trajes de cholita y caballeros",
         "telefono": "59172076767",
-        "direccion": "Plaza Marcelo Quiroga Santa Cruz No. 704 (entre Max Paredes y Pedro de la Gasca)"
+        "imagen": "img/servicios/kantutita.webp"
       },
       {
-        "nombre": "Sistema de Sonido \"AMBER\"",
-        "rubro": "Calidad en audio"
+        "categoria": "Sonido",
+        "nombre": "Sonido \"YAMBER\"",
+        "rubro": "Audio y escenario",
+        "imagen": "img/servicios/yamber.webp"
+      },
+      {
+        "categoria": "Filmación",
+        "nombre": "Video y Filmación",
+        "rubro": "Cobertura de la fiesta",
+        "imagen": "img/servicios/video.webp"
       }
     ]
   },
@@ -298,7 +292,6 @@
     "oracion",
     "cronograma",
     "lugares",
-    "mallasa",
     "artistas",
     "calendario",
     "agradecimiento",

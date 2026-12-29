@@ -58,6 +58,7 @@ export interface Artista {
 
 export interface Auspiciador {
   nombre: string
+  categoria?: string
   rubro?: string
   telefono?: string
   direccion?: string

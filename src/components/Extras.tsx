@@ -1,7 +1,10 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Evento } from '../types'
 import { fechaLarga, horaDe } from '../lib/fecha'
 import { descargarIcs, enlaceGoogleCalendar, enlaceWhatsapp, type DatosCalendario } from '../lib/enlaces'
-import { Aparecer, Cinta, Icono, Ornamento, Seccion } from './ui'
+import { useRevelar3D } from '../lib/animacion'
+import { Aparecer, Cinta, Icono, Ornamento, Seccion, Tarjeta3D } from './ui'
 import textos from '../data/textos.json'
 
 export function Calendario({ evento }: { evento: Evento }) {
@@ -45,48 +48,117 @@ export function Calendario({ evento }: { evento: Evento }) {
 
 export function Auspiciadores({ evento }: { evento: Evento }) {
   const a = evento.auspiciadores
+  const gridRef = useRef<HTMLDivElement>(null)
+  const [zoom, setZoom] = useState<{ src: string; titulo: string } | null>(null)
+  const cerrarZoom = useCallback(() => setZoom(null), [])
+
+  useRevelar3D(gridRef, '.servicio-card', { y: 22, rotateX: 8, stagger: 0.08, duration: 0.52 })
+
+  useEffect(() => {
+    if (!zoom) return
+    document.body.classList.add('bloqueado')
+    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && cerrarZoom()
+    window.addEventListener('keydown', tecla)
+    return () => {
+      document.body.classList.remove('bloqueado')
+      window.removeEventListener('keydown', tecla)
+    }
+  }, [zoom, cerrarZoom])
+
   if (!a?.lista.length) return null
+
   return (
     <Seccion id="auspiciadores" ancho="max-w-6xl">
-      <Cinta subtitulo="Auspiciadores">{a.titulo}</Cinta>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <Cinta subtitulo="Producción">{a.titulo}</Cinta>
+      <div ref={gridRef} className="escena-3d grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {a.lista.map((x, i) => (
-          <Aparecer key={i} retraso={i * 80}>
-            <article className="panel-vidrio flex h-full items-start gap-4 rounded-2xl p-5 text-white">
-              {x.imagen ? (
-                <img src={x.imagen} alt={x.nombre} loading="lazy" className="size-14 shrink-0 rounded-xl object-cover ring-1 ring-oro/40" />
-              ) : (
-                <div className="grid size-14 shrink-0 place-items-center rounded-xl border border-oro/50 bg-gradient-to-b from-oro/25 to-oro-oscuro/15 font-serif text-2xl font-bold text-oro">
-                  {x.nombre.replace(/[[\]"]/g, '').charAt(0)}
-                </div>
-              )}
-              <div className="min-w-0 flex-1">
-                <h3 className="font-serif text-lg font-bold leading-snug text-white">{x.nombre}</h3>
-                {x.rubro && <p className="mt-0.5 text-sm text-oro/85">{x.rubro}</p>}
-                {x.direccion && <p className="mt-1 text-xs leading-relaxed text-white/80">{x.direccion}</p>}
-                {x.telefono && (
-                  <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
-                    <a
-                      href={`tel:+${x.telefono.replace(/\D/g, '')}`}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-white transition hover:border-oro hover:text-oro"
-                    >
-                      <Icono nombre="telefono" className="size-3.5" /> {textos.auspiciadores.llamar}
-                    </a>
-                    <a
-                      href={enlaceWhatsapp(x.telefono, textos.auspiciadores.mensaje)}
-                      target="_blank"
-                      rel="noopener"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-oro/40 bg-oro/15 px-3 py-1.5 text-oro transition hover:bg-oro hover:text-[#2b1a00]"
-                    >
-                      <Icono nombre="whatsapp" className="size-3.5" /> {textos.auspiciadores.whatsapp}
-                    </a>
-                  </div>
+          <div key={i} className="servicio-card h-full">
+            <Tarjeta3D className="relative h-full rounded-2xl">
+              <article className="panel-vidrio flex h-full flex-col overflow-hidden rounded-2xl text-white">
+                {x.imagen ? (
+                  <button
+                    type="button"
+                    onClick={() => setZoom({ src: x.imagen!, titulo: x.nombre })}
+                    aria-label={`Ampliar tarjeta de ${x.nombre}`}
+                    className="group relative aspect-[16/9] w-full cursor-zoom-in overflow-hidden bg-black/40 text-left"
+                  >
+                    <img
+                      src={x.imagen}
+                      alt={x.nombre}
+                      loading="lazy"
+                      className="size-full object-cover transition-transform duration-300 [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105"
+                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-fondo/75 via-transparent to-transparent" />
+                    {x.categoria && (
+                      <span className="absolute bottom-2 left-2.5 rounded-full border border-oro/50 bg-fondo/90 px-2 py-0.5 text-[9px] font-bold tracking-[0.16em] text-oro uppercase backdrop-blur-sm sm:text-[10px]">
+                        {x.categoria}
+                      </span>
+                    )}
+                  </button>
+                ) : (
+                  <div className="h-1 bg-gradient-to-r from-oro-oscuro via-oro to-oro-oscuro" />
                 )}
-              </div>
-            </article>
-          </Aparecer>
+
+                <div className="flex flex-1 flex-col p-3 text-center sm:p-4">
+                  <h3 className="font-serif text-base font-bold leading-tight text-white sm:text-lg">{x.nombre}</h3>
+                  {x.rubro && <p className="mt-1 text-[11px] leading-snug text-white/80 sm:text-xs">{x.rubro}</p>}
+                  {x.telefono && (
+                    <div className="mt-auto flex items-center justify-center gap-1.5 pt-3">
+                      <a
+                        href={`tel:+${x.telefono.replace(/\D/g, '')}`}
+                        aria-label={`Llamar a ${x.nombre}`}
+                        className="boton-borde grid size-9 !p-0 text-white sm:size-10"
+                      >
+                        <Icono nombre="telefono" className="size-4" />
+                      </a>
+                      <a
+                        href={enlaceWhatsapp(x.telefono, textos.auspiciadores.mensaje)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="boton-oro min-h-9 !py-1.5 !px-3 text-[11px] sm:min-h-10 sm:text-xs"
+                      >
+                        <Icono nombre="whatsapp" className="size-3.5" /> {textos.auspiciadores.whatsapp}
+                      </a>
+                    </div>
+                  )}
+                </div>
+              </article>
+            </Tarjeta3D>
+          </div>
         ))}
       </div>
+
+      {zoom &&
+        createPortal(
+          <div
+            className="modal-fondo fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label={zoom.titulo}
+            onClick={cerrarZoom}
+          >
+            <div
+              className="modal-caja relative flex max-h-[90dvh] max-w-3xl flex-col overflow-hidden rounded-2xl border border-oro/40 bg-fondo shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between gap-3 border-b border-oro/20 px-4 py-3">
+                <h3 className="min-w-0 truncate font-serif text-lg font-bold text-oro">{zoom.titulo}</h3>
+                <button
+                  type="button"
+                  onClick={cerrarZoom}
+                  aria-label="Cerrar"
+                  className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-white/10 text-white transition active:scale-[0.96]"
+                >
+                  <Icono nombre="cerrar" className="size-5" />
+                </button>
+              </div>
+              <div className="overflow-auto p-2">
+                <img src={zoom.src} alt={zoom.titulo} className="mx-auto max-h-[76dvh] w-auto rounded-xl object-contain" />
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </Seccion>
   )
 }
