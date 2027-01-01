@@ -33,7 +33,10 @@ export class ErrorBoundary extends Component<Props, State> {
     const urlChrome = enlaceAbrirEnChrome()
 
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#064420] px-6 py-10 text-center text-white">
+      <div
+        style={{ backgroundColor: '#064420', color: '#ffffff', minHeight: '100vh' }}
+        className="flex min-h-screen flex-col items-center justify-center bg-[#064420] px-6 py-10 text-center text-white"
+      >
         <div className="w-full max-w-md rounded-3xl border border-[#ffd43b]/40 bg-[#042b14]/95 p-6 shadow-2xl">
           <p className="text-[11px] font-bold tracking-[0.26em] text-[#ffd43b] uppercase">
             ✦ Invitación 2027 · Mallasa ✦

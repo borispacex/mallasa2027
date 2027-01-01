@@ -157,6 +157,7 @@
           <a id="qr-btn-chrome" class="btn-oro" href="#" style="display:none">Abrir en Chrome</a>
           <button id="qr-btn-copiar" class="btn-sec" type="button">Copiar enlace para abrir en navegador</button>
           <button id="qr-btn-reintentar" class="btn-sec" type="button">Reintentar</button>
+          <p id="qr-detalle" style="display:none;margin:10px 0 0;font-size:11px;opacity:0.65;word-break:break-word"></p>
         </div>
 
         <noscript>
@@ -188,14 +189,20 @@
     <script>
       (function () {
         var mostrado = false;
-        function mostrarRescate() {
+        var ultimoError = '';
+        function mostrarRescate(motivo) {
           if (mostrado || window.__APP_MONTADA) return;
           mostrado = true;
           var spinner = document.getElementById('qr-spinner');
           var estado = document.getElementById('qr-estado');
           var rescate = document.getElementById('rescate-qr');
+          var detalle = document.getElementById('qr-detalle');
           if (spinner) spinner.style.display = 'none';
           if (estado) estado.textContent = 'No se pudo iniciar en este visor';
+          if (detalle && (motivo || ultimoError)) {
+            detalle.textContent = String(motivo || ultimoError).slice(0, 180);
+            detalle.style.display = 'block';
+          }
           if (!rescate) return;
           rescate.style.display = 'block';
 
@@ -244,11 +251,16 @@
           }
         }
 
-        window.addEventListener('error', function () {
-          setTimeout(mostrarRescate, 2000);
+        window.addEventListener('error', function (ev) {
+          if (ev && ev.message) ultimoError = ev.message;
+          setTimeout(function () { mostrarRescate(ultimoError); }, 1800);
         });
-        // Si en 12 s no montó React, muestra el rescate
-        setTimeout(mostrarRescate, 12000);
+        window.addEventListener('unhandledrejection', function (ev) {
+          if (ev && ev.reason) ultimoError = String(ev.reason.message || ev.reason);
+          setTimeout(function () { mostrarRescate(ultimoError); }, 1800);
+        });
+        // Si en 10 s no montó React, muestra el rescate
+        setTimeout(function () { mostrarRescate(ultimoError); }, 10000);
       })();
     </script>
 

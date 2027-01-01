@@ -51,6 +51,11 @@ export default function App() {
   const [abierto, setAbierto] = useState(false)
   const [activo, setActivo] = useState(0)
 
+  // Solo marca la app como montada cuando React terminó de pintar en el DOM
+  useEffect(() => {
+    ;(window as unknown as { __APP_MONTADA?: boolean }).__APP_MONTADA = true
+  }, [])
+
   const abrir = () => {
     setAbierto(true)
     const a = audio.current

@@ -26,9 +26,6 @@ try {
   /* algunos WebViews restringidos bloquean el acceso a history.scrollRestoration */
 }
 
-// Marca global para el watchdog ES5 de index.html
-;(window as unknown as { __APP_MONTADA?: boolean }).__APP_MONTADA = true
-
 const rootEl = document.getElementById('root')
 if (rootEl) {
   createRoot(rootEl).render(

@@ -47,8 +47,10 @@ html {
 body {
   margin: 0;
   font-family: var(--f-cuerpo);
+  color: #f8faf8;
   color: var(--c-texto);
-  background: var(--c-fondo);
+  background-color: #064420;
+  background: var(--c-fondo, #064420);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   overflow-x: clip;

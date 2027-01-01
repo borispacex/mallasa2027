@@ -67,6 +67,19 @@ export function Sobre({
     return () => clearTimeout(id)
   }, [fase, alTerminar])
 
+  // Inicia el video suavemente solo cuando el usuario ya entró a la fase 'intro'
+  useEffect(() => {
+    if (fase !== 'intro' || !usarVideo) return
+    const v = videoRef.current
+    if (!v) return
+    try {
+      v.currentTime = 0
+    } catch {
+      /* el video aún está cargando metadatos */
+    }
+    v.play().catch(() => {})
+  }, [fase, usarVideo])
+
   // El sobre desaparece, pero la mixtura sigue cayendo sobre la invitación
   if (fase === 'oculto') return <Mixtura />
 
@@ -74,14 +87,6 @@ export function Sobre({
     alAbrir()
     const movimientoReducido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     if (video && !movimientoReducido) {
-      if (usarVideo && videoRef.current) {
-        try {
-          videoRef.current.currentTime = 0
-        } catch {
-          /* el video aún está cargando metadatos */
-        }
-        videoRef.current.play().catch(() => {})
-      }
       setPaso(0)
       setFase('intro')
     } else {
@@ -96,7 +101,8 @@ export function Sobre({
     <>
       {saliendo && <Mixtura />}
       <div
-        className={`sobre fixed inset-0 z-50 flex flex-col overflow-x-hidden ${
+        style={{ backgroundColor: '#064420' }}
+        className={`sobre fixed inset-0 z-50 flex flex-col overflow-x-hidden bg-fondo ${
           enIntro || saliendo ? 'overflow-hidden' : 'overflow-y-auto'
         } ${saliendo ? (video ? 'intro-saliendo pointer-events-none' : 'sobre-abriendo pointer-events-none') : ''}`}
         role="dialog"
@@ -105,7 +111,7 @@ export function Sobre({
       >
         {video ? (
           <>
-            {/* Póster aéreo inmediato (36 KB) para evitar pantalla negra o trabas en WebViews */}
+            {/* Póster aéreo inmediato (36 KB): evita montar <video> al abrir el QR y elimina el bug de pantalla blanca en Android WebView */}
             {video.poster && (
               <img
                 src={video.poster}
@@ -117,8 +123,8 @@ export function Sobre({
                 }`}
               />
             )}
-            {/* Video de fondo sin bloquear la carga inicial ni saturar WebViews */}
-            {usarVideo && (
+            {/* El <video> solo se monta cuando el usuario toca "Abrir invitación" (nunca en el primer pintado del WebView) */}
+            {enIntro && usarVideo && (
               <video
                 ref={videoRef}
                 src={video.src}
@@ -128,24 +134,30 @@ export function Sobre({
                 loop
                 playsInline
                 disablePictureInPicture
-                preload="metadata"
+                preload="auto"
                 onError={() => setVideoError(true)}
                 aria-hidden
-                className={`pointer-events-none fixed inset-0 size-full object-cover transition-transform duration-[1200ms] ease-out ${
-                  enIntro ? 'scale-105' : 'scale-100'
-                }`}
+                className="pointer-events-none fixed inset-0 size-full scale-105 object-cover transition-transform duration-[1200ms] ease-out"
               />
             )}
-            {/* Velos separados por opacidad pura (GPU-only, sin animar backdrop-filter) */}
+            {/* Velos con respaldo rgba estándar (sin backdrop-filter a pantalla completa que bloquea Android WebView) */}
             <div
               aria-hidden
-              className={`pointer-events-none fixed inset-0 bg-gradient-to-b from-fondo/82 via-fondo/60 to-fondo/90 transition-opacity duration-700 ${
-                entorno.modoLigero ? '' : 'backdrop-blur-[2px]'
-              } ${enIntro ? 'opacity-0' : 'opacity-100'}`}
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(6,68,32,0.82) 0%, rgba(6,68,32,0.6) 50%, rgba(6,68,32,0.92) 100%)',
+              }}
+              className={`pointer-events-none fixed inset-0 transition-opacity duration-700 ${
+                enIntro ? 'opacity-0' : 'opacity-100'
+              }`}
             />
             <div
               aria-hidden
-              className={`pointer-events-none fixed inset-0 bg-gradient-to-b from-black/40 via-black/15 to-black/60 transition-opacity duration-700 ${
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.6) 100%)',
+              }}
+              className={`pointer-events-none fixed inset-0 transition-opacity duration-700 ${
                 enIntro ? 'opacity-100' : 'opacity-0'
               }`}
             />
