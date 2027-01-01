@@ -30,10 +30,25 @@ function openGraphDelEvento(): Plugin {
 }
 
 /**
+ * Quita las referencias duplicadas `.woff` de @fontsource dejando solo `.woff2`
+ * (compatible desde Android 5 WebView / Chrome 36 / Safari 10), ahorrando 8 archivos de fuente.
+ */
+function soloFuentesWoff2(): Plugin {
+  return {
+    name: 'solo-fuentes-woff2',
+    enforce: 'pre',
+    transform(code, id) {
+      if (id.includes('@fontsource') && id.endsWith('.css')) {
+        return code.replace(/,\s*url\([^)]+\.woff\)\s*format\(['"]woff['"]\)/g, '')
+      }
+    },
+  }
+}
+
+/**
  * Convierte el script final de producción de `<script type="module" crossorigin>`
  * a `<script defer>` clásico (junto con formato IIFE) y elimina `crossorigin` del CSS.
- * Esto garantiza compatibilidad con lectores QR y WebViews Android/iOS que bloquean
- * módulos ES o peticiones CORS estrictas.
+ * Garantiza compatibilidad con lectores QR y WebViews Android/iOS sin afectar `npm run dev`.
  */
 function scriptClasicoCompatible(): Plugin {
   return {
@@ -44,8 +59,14 @@ function scriptClasicoCompatible(): Plugin {
       handler(html) {
         return html
           .replace(/<link rel="modulepreload"[^>]*>\s*/g, '')
-          .replace(/<script\s+type="module"\s+(?:crossorigin\s+)?src="([^"]+)"><\/script>/g, '<script defer src="$1"></script>')
-          .replace(/<link\s+rel="stylesheet"\s+crossorigin\s+href="([^"]+)">/g, '<link rel="stylesheet" href="$1">')
+          .replace(
+            /<script\s+type="module"\s+(?:crossorigin\s+)?src="([^"]+)"><\/script>/g,
+            '<script defer src="$1"></script>',
+          )
+          .replace(
+            /<link\s+rel="stylesheet"\s+crossorigin\s+href="([^"]+)">/g,
+            '<link rel="stylesheet" href="$1">',
+          )
       },
     },
   }
@@ -63,16 +84,23 @@ function excluirOriginales(): Plugin {
 
 export default defineConfig({
   base: './', // rutas relativas: el build funciona en cualquier subcarpeta del hosting
-  plugins: [react(), tailwindcss(), openGraphDelEvento(), scriptClasicoCompatible(), excluirOriginales()],
+  plugins: [
+    soloFuentesWoff2(),
+    react(),
+    tailwindcss(),
+    openGraphDelEvento(),
+    scriptClasicoCompatible(),
+    excluirOriginales(),
+  ],
   build: {
-    // Sintaxis ES2015 clásica en un solo archivo IIFE: funciona en cualquier WebView y lector QR
+    // Sintaxis ES2015 clásica en IIFE + CSS externo separado (cero inyección pesada de CSS por JS)
     target: ['es2015', 'chrome60', 'safari11'],
     cssTarget: ['chrome60', 'safari11'],
+    cssCodeSplit: false,
     modulePreload: false,
     rollupOptions: {
       output: {
         format: 'iife',
-        inlineDynamicImports: true,
       },
     },
   },
