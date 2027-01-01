@@ -9,6 +9,16 @@ export function Musica({ audio }: { audio: RefObject<HTMLAudioElement | null> })
   const [disponible, setDisponible] = useState(true)
   const [volumen, setVolumen] = useState(VOLUMEN_INICIAL)
   const [mostrarVolumen, setMostrarVolumen] = useState(false)
+  const [sinAlto, setSinAlto] = useState(
+    () => typeof window !== 'undefined' && (window.innerHeight || 0) < 120,
+  )
+
+  useEffect(() => {
+    const f = () => setSinAlto((window.innerHeight || 0) < 120)
+    f()
+    window.addEventListener('resize', f, { passive: true })
+    return () => window.removeEventListener('resize', f)
+  }, [])
 
   useEffect(() => {
     const a = audio.current
@@ -52,7 +62,11 @@ export function Musica({ audio }: { audio: RefObject<HTMLAudioElement | null> })
   }
 
   return (
-    <div className="fixed right-4 bottom-4 z-40 flex items-center gap-1 rounded-full border border-oro/65 bg-fondo/95 p-1 text-oro shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur-md md:right-7 md:bottom-7">
+    <div
+      className={`fixed z-40 flex items-center gap-1 rounded-full border border-oro/65 bg-fondo/95 p-1 text-oro shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur-md ${
+        sinAlto ? 'top-3 right-3' : 'right-4 bottom-4 md:right-7 md:bottom-7'
+      }`}
+    >
       {mostrarVolumen && (
         <div className="tab-panel-entrar flex items-center gap-2.5 pr-1 pl-3">
           <input

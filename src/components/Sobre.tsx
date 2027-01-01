@@ -39,7 +39,7 @@ export function Sobre({
   const videoRef = useRef<HTMLVideoElement>(null)
   const entorno = obtenerEntornoNavegador()
   const video = evento.videoIntro
-  const usarVideo = Boolean(video && !entorno.modoLigero && !sinAlto && !videoError)
+  const usarVideo = Boolean(video && (!entorno.modoLigero || sinAlto) && !videoError)
   const duracionMs = (video?.duracion ?? 8) * 1000
 
   useEffect(() => {
@@ -81,7 +81,7 @@ export function Sobre({
   useEffect(() => {
     if (fase !== 'saliendo') return
     alTerminar?.()
-    const id = setTimeout(() => setFase('oculto'), sinAlto ? 120 : 950)
+    const id = setTimeout(() => setFase('oculto'), sinAlto ? 220 : 950)
     return () => clearTimeout(id)
   }, [fase, alTerminar, sinAlto])
 
@@ -104,11 +104,14 @@ export function Sobre({
   const abrir = () => {
     alAbrir()
     const movimientoReducido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (sinAlto) {
-      setFase('oculto')
-      return
-    }
     if (video && !movimientoReducido) {
+      if (sinAlto) {
+        try {
+          window.scrollTo(0, 0)
+        } catch {
+          /* ignorar si el WebView bloquea scrollTo */
+        }
+      }
       setPaso(0)
       setFase('intro')
     } else {
@@ -119,16 +122,17 @@ export function Sobre({
   const saliendo = fase === 'saliendo'
   const enIntro = fase === 'intro'
   const enSobre = fase === 'sobre'
+  const flujoNormal = enSobre || sinAlto
+  const altoFallback =
+    typeof window !== 'undefined' ? Math.max(window.screen?.availHeight || 720, 680) : 720
 
-  // En fase 'sobre' usamos flujo normal (`relative min-h-[100dvh]`) para que WebViews con
-  // `wrap_content` (`innerHeight === 0`) midan el contenido real y NUNCA colapsen a pantalla blanca.
+  // En fase 'sobre' (y durante el intro en WebViews sin alto `wrap_content`) usamos flujo normal
+  // para que el contenedor nunca colapse a 0 px. En Chrome/navegadores normales el intro sigue `fixed inset-0`.
   const estiloContenedor: CSSProperties = {
     backgroundColor: '#064420',
-    ...(sinAlto && enSobre
-      ? { minHeight: `${Math.max(window.screen?.availHeight || 720, 680)}px` }
-      : {}),
+    ...(sinAlto ? { minHeight: `${altoFallback}px`, ...(enIntro ? { height: `${altoFallback}px` } : {}) } : {}),
   }
-  const posicionCapaFondo = enSobre ? 'absolute inset-0' : 'fixed inset-0'
+  const posicionCapaFondo = flujoNormal ? 'absolute inset-0' : 'fixed inset-0'
 
   return (
     <>
@@ -136,8 +140,8 @@ export function Sobre({
       <div
         style={estiloContenedor}
         className={`sobre z-50 flex flex-col overflow-x-hidden bg-fondo ${
-          enSobre
-            ? 'relative min-h-screen min-h-[100dvh] w-full'
+          flujoNormal
+            ? `relative w-full ${enIntro ? 'overflow-hidden' : 'min-h-screen min-h-[100dvh]'}`
             : 'fixed inset-0 overflow-hidden'
         } ${saliendo ? (video ? 'intro-saliendo pointer-events-none' : 'sobre-abriendo pointer-events-none') : ''}`}
         role="dialog"
@@ -172,7 +176,7 @@ export function Sobre({
                 preload="auto"
                 onError={() => setVideoError(true)}
                 aria-hidden
-                className="pointer-events-none fixed inset-0 size-full scale-105 object-cover transition-transform duration-[1200ms] ease-out"
+                className={`pointer-events-none ${posicionCapaFondo} size-full scale-105 object-cover transition-transform duration-[1200ms] ease-out`}
               />
             )}
             {/* Velos con respaldo rgba estándar */}
