@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Evento } from '../types'
 import { useRevelar3D } from '../lib/animacion'
+import { obtenerEntornoNavegador } from '../lib/navegador'
 import { sonidoPasarPagina } from '../lib/sonido'
 import { Cinta, Icono, Seccion } from './ui'
 
@@ -47,25 +48,67 @@ function BordePasar({
 export function TarjetaLibro({ evento }: { evento: Evento }) {
   const t = evento.tarjetaFisica
   const [vista, setVista] = useState<Vista>(0)
-  const [zoom, setZoom] = useState<{ src: string; titulo: string } | null>(null)
+  const [zoomIndice, setZoomIndice] = useState<number | null>(null)
   const toqueX = useRef<number | null>(null)
+  const zoomToqueX = useRef<number | null>(null)
   const escenaRef = useRef<HTMLDivElement>(null)
+  const ligero = obtenerEntornoNavegador().modoLigero
   useRevelar3D(escenaRef, undefined, { y: 20, rotateX: 4, duration: 0.52 })
 
-  const cerrarZoom = useCallback(() => setZoom(null), [])
+  const paginasZoom = useMemo(
+    () =>
+      t
+        ? [
+            { src: t.portada, titulo: 'Portada', vista: 0 as Vista },
+            { src: t.interiorIzq, titulo: 'Oración, Invitación y Agradecimiento', vista: 1 as Vista },
+            { src: t.interiorDer, titulo: 'Programa oficial', vista: 1 as Vista },
+            { src: t.contraportada, titulo: 'Cartelera Musical', vista: 2 as Vista },
+          ]
+        : [],
+    [t],
+  )
+
+  const cerrarZoom = useCallback(() => setZoomIndice(null), [])
+
+  const irAZoom = useCallback(
+    (destino: number) => {
+      if (!paginasZoom.length) return
+      const indice = (destino + paginasZoom.length) % paginasZoom.length
+      setZoomIndice((actual) => {
+        if (actual !== indice) sonidoPasarPagina()
+        return indice
+      })
+      setVista(paginasZoom[indice].vista)
+    },
+    [paginasZoom],
+  )
+
+  const zoomAnterior = useCallback(() => {
+    if (zoomIndice !== null) irAZoom(zoomIndice - 1)
+  }, [zoomIndice, irAZoom])
+
+  const zoomSiguiente = useCallback(() => {
+    if (zoomIndice !== null) irAZoom(zoomIndice + 1)
+  }, [zoomIndice, irAZoom])
 
   useEffect(() => {
-    if (!zoom) return
+    if (zoomIndice === null) return
     document.body.classList.add('bloqueado')
-    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && cerrarZoom()
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') cerrarZoom()
+      else if (e.key === 'ArrowLeft') zoomAnterior()
+      else if (e.key === 'ArrowRight') zoomSiguiente()
+    }
     window.addEventListener('keydown', tecla)
     return () => {
       document.body.classList.remove('bloqueado')
       window.removeEventListener('keydown', tecla)
     }
-  }, [zoom, cerrarZoom])
+  }, [zoomIndice, cerrarZoom, zoomAnterior, zoomSiguiente])
 
   if (!t) return null
+
+  const zoomActual = zoomIndice !== null ? paginasZoom[zoomIndice] : null
 
   const irA = (destino: Vista) => {
     setVista((actual) => {
@@ -132,6 +175,7 @@ export function TarjetaLibro({ evento }: { evento: Evento }) {
                     src={t.interiorDer}
                     alt="Interior derecho: Programa oficial"
                     loading="lazy"
+                    decoding="async"
                     className="pointer-events-none size-full object-cover"
                   />
                   <span
@@ -140,7 +184,7 @@ export function TarjetaLibro({ evento }: { evento: Evento }) {
                   />
                   <button
                     type="button"
-                    onClick={() => setZoom({ src: t.interiorDer, titulo: 'Programa oficial' })}
+                    onClick={() => setZoomIndice(2)}
                     aria-label="Ampliar Programa oficial"
                     className="absolute inset-0 z-10 cursor-zoom-in"
                   />
@@ -159,6 +203,7 @@ export function TarjetaLibro({ evento }: { evento: Evento }) {
                     src={t.contraportada}
                     alt="Contraportada: Cartelera Musical"
                     loading="lazy"
+                    decoding="async"
                     className="pointer-events-none size-full object-cover"
                   />
                   <span
@@ -167,7 +212,7 @@ export function TarjetaLibro({ evento }: { evento: Evento }) {
                   />
                   <button
                     type="button"
-                    onClick={() => setZoom({ src: t.contraportada, titulo: 'Cartelera Musical' })}
+                    onClick={() => setZoomIndice(3)}
                     aria-label="Ampliar Cartelera Musical"
                     className="absolute inset-0 z-10 cursor-zoom-in"
                   />
@@ -200,6 +245,7 @@ export function TarjetaLibro({ evento }: { evento: Evento }) {
                     src={t.portada}
                     alt="Portada de la invitación 2027"
                     loading="lazy"
+                    decoding="async"
                     className="pointer-events-none size-full object-cover"
                   />
                   <span
@@ -208,7 +254,7 @@ export function TarjetaLibro({ evento }: { evento: Evento }) {
                   />
                   <button
                     type="button"
-                    onClick={() => setZoom({ src: t.portada, titulo: 'Portada' })}
+                    onClick={() => setZoomIndice(0)}
                     aria-label="Ampliar Portada"
                     className="absolute inset-0 z-10 cursor-zoom-in"
                   />
@@ -227,6 +273,7 @@ export function TarjetaLibro({ evento }: { evento: Evento }) {
                     src={t.interiorIzq}
                     alt="Interior izquierdo: Oración, Invitación y Agradecimiento"
                     loading="lazy"
+                    decoding="async"
                     className="pointer-events-none size-full object-cover"
                   />
                   <span
@@ -235,9 +282,7 @@ export function TarjetaLibro({ evento }: { evento: Evento }) {
                   />
                   <button
                     type="button"
-                    onClick={() =>
-                      setZoom({ src: t.interiorIzq, titulo: 'Oración, Invitación y Agradecimiento' })
-                    }
+                    onClick={() => setZoomIndice(1)}
                     aria-label="Ampliar Oración e Invitación"
                     className="absolute inset-0 z-10 cursor-zoom-in"
                   />
@@ -288,34 +333,108 @@ export function TarjetaLibro({ evento }: { evento: Evento }) {
         </div>
       </div>
 
-      {/* Visor ampliado de página (renderizado en document.body para no quedar recortado por DeckZ) */}
-      {zoom &&
+      {/* Visor ampliado con fondo translúcido y navegación lateral entre las 4 caras */}
+      {zoomActual &&
+        zoomIndice !== null &&
         createPortal(
           <div
-            className="modal-fondo fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+            className={`modal-fondo fixed inset-0 z-[70] flex flex-col items-center justify-center p-3 sm:p-6 ${
+              ligero ? 'bg-black/78' : 'bg-black/60 backdrop-blur-md'
+            }`}
             role="dialog"
             aria-modal="true"
-            aria-label={zoom.titulo}
+            aria-label={zoomActual.titulo}
             onClick={cerrarZoom}
+            onTouchStart={(e) => {
+              zoomToqueX.current = e.touches[0].clientX
+            }}
+            onTouchEnd={(e) => {
+              if (zoomToqueX.current === null) return
+              const dx = e.changedTouches[0].clientX - zoomToqueX.current
+              zoomToqueX.current = null
+              if (dx < -45) zoomSiguiente()
+              else if (dx > 45) zoomAnterior()
+            }}
           >
+            {/* Cabecera flotante translúcida: título, contador y cierre */}
             <div
-              className="modal-caja relative flex max-h-[92dvh] max-w-2xl flex-col overflow-hidden rounded-2xl border border-oro/40 bg-fondo shadow-2xl"
+              className="modal-caja mb-3 flex w-full max-w-2xl items-center justify-between gap-3 rounded-full border border-oro/35 bg-black/45 py-1.5 pr-1.5 pl-4 text-white shadow-lg"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between gap-3 border-b border-oro/20 px-4 py-3">
-                <h3 className="font-serif text-lg font-bold text-oro">{zoom.titulo}</h3>
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="shrink-0 rounded-full bg-oro/20 px-2.5 py-0.5 text-[11px] font-bold text-oro tabular-nums">
+                  {zoomIndice + 1} / {paginasZoom.length}
+                </span>
+                <h3 className="min-w-0 truncate font-serif text-base font-bold text-oro sm:text-lg">
+                  {zoomActual.titulo}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={cerrarZoom}
+                aria-label="Cerrar"
+                className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-white/10 text-white transition active:scale-[0.95] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-white/20"
+              >
+                <Icono nombre="cerrar" className="size-5" />
+              </button>
+            </div>
+
+            {/* Imagen flotando limpia sobre el fondo transparente con flechas a los costados */}
+            <div className="relative flex w-full max-w-4xl flex-1 items-center justify-center">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  zoomAnterior()
+                }}
+                aria-label="Página anterior"
+                className="absolute left-0 z-20 grid size-11 cursor-pointer place-items-center rounded-full border border-oro/50 bg-black/50 text-oro shadow-lg transition active:scale-[0.94] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-oro [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#2b1a00] sm:left-2 sm:size-12"
+              >
+                <Icono nombre="izquierda" className="size-6" />
+              </button>
+
+              <img
+                key={zoomIndice}
+                src={zoomActual.src}
+                alt={zoomActual.titulo}
+                onClick={(e) => e.stopPropagation()}
+                className="tab-panel-entrar max-h-[76dvh] w-auto max-w-[calc(100%-3.5rem)] rounded-2xl border border-oro/35 object-contain shadow-[0_24px_60px_rgba(0,0,0,0.65)] sm:max-h-[78dvh] sm:max-w-[calc(100%-7.5rem)]"
+              />
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  zoomSiguiente()
+                }}
+                aria-label="Página siguiente"
+                className="absolute right-0 z-20 grid size-11 cursor-pointer place-items-center rounded-full border border-oro/50 bg-black/50 text-oro shadow-lg transition active:scale-[0.94] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-oro [@media(hover:hover)_and_(pointer:fine)]:hover:text-[#2b1a00] sm:right-2 sm:size-12"
+              >
+                <Icono nombre="derecha" className="size-6" />
+              </button>
+            </div>
+
+            {/* Indicadores inferiores de las 4 páginas */}
+            <div
+              className="mt-3 flex items-center justify-center gap-2 rounded-full border border-oro/25 bg-black/40 px-3 py-1.5"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {paginasZoom.map((p, i) => (
                 <button
+                  key={p.titulo}
                   type="button"
-                  onClick={cerrarZoom}
-                  aria-label="Cerrar"
-                  className="grid size-11 cursor-pointer place-items-center rounded-full bg-white/10 text-white transition active:scale-[0.96]"
+                  onClick={() => irAZoom(i)}
+                  aria-label={`Ver ${p.titulo}`}
+                  aria-current={i === zoomIndice ? 'true' : undefined}
+                  className="grid size-7 cursor-pointer place-items-center"
                 >
-                  <Icono nombre="cerrar" className="size-5" />
+                  <span
+                    className={`block rounded-full transition-all duration-200 ${
+                      i === zoomIndice ? 'h-2 w-6 bg-oro shadow-[0_0_8px_var(--c-oro)]' : 'size-2 bg-white/45'
+                    }`}
+                  />
                 </button>
-              </div>
-              <div className="overflow-auto p-2">
-                <img src={zoom.src} alt={zoom.titulo} className="mx-auto max-h-[80dvh] w-auto rounded-xl object-contain" />
-              </div>
+              ))}
             </div>
           </div>,
           document.body,

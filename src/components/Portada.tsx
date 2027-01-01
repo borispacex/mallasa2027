@@ -1,7 +1,8 @@
-import { useRef, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Evento, Invitado } from '../types'
 import { fechaLarga } from '../lib/fecha'
 import { gsap, useAnimacionScroll } from '../lib/animacion'
+import { obtenerEntornoNavegador } from '../lib/navegador'
 import { Aparecer, FranjaDorada } from './ui'
 import textos from '../data/textos.json'
 
@@ -23,6 +24,19 @@ const CHISPAS_ALTAR = Array.from({ length: 14 }, (_, i) => {
 export function Portada({ evento, invitado }: { evento: Evento; invitado: Invitado }) {
   const { fraternidad, anfitriones } = evento
   const headerRef = useRef<HTMLElement>(null)
+  const [enVista, setEnVista] = useState(true)
+  const modoLigero = obtenerEntornoNavegador().modoLigero
+
+  useEffect(() => {
+    const el = headerRef.current
+    if (!el || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(
+      ([entry]) => setEnVista(entry.isIntersecting),
+      { rootMargin: '120px 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
   useAnimacionScroll(headerRef, () => {
     const el = headerRef.current
@@ -37,17 +51,25 @@ export function Portada({ evento, invitado }: { evento: Evento; invitado: Invita
     <header
       ref={headerRef}
       id="portada"
-      className="brillo escena-3d relative flex min-h-[100dvh] flex-col justify-between overflow-hidden"
+      data-pausado={!enVista ? 'true' : undefined}
+      className="brillo escena-3d relative flex min-h-screen min-h-[100dvh] flex-col justify-between overflow-hidden"
     >
       {/* Fondo panorámico de Mallasa con velo esmeralda y foco dorado celestial */}
       {evento.imagenFondoPortada && (
-        <div className="capa-fondo pointer-events-none absolute inset-0 z-0 will-change-transform" aria-hidden>
+        <div className="capa-fondo pointer-events-none absolute inset-0 z-0" aria-hidden>
           <img
             src={evento.imagenFondoPortada}
             alt=""
+            decoding="async"
             className="size-full object-cover object-center opacity-34"
           />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_82%_62%_at_50%_46%,rgb(255_230_115/0.3),transparent_62%),linear-gradient(180deg,color-mix(in_srgb,var(--c-fondo)_88%,transparent)_0%,color-mix(in_srgb,var(--c-fondo2)_48%,transparent)_46%,var(--c-fondo)_100%)]" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 82% 62% at 50% 46%, rgba(255,230,115,0.28), transparent 62%), linear-gradient(180deg, rgba(6,68,32,0.88) 0%, rgba(13,117,55,0.48) 46%, var(--c-fondo) 100%)',
+            }}
+          />
         </div>
       )}
 
@@ -120,7 +142,13 @@ export function Portada({ evento, invitado }: { evento: Evento; invitado: Invita
                 <img
                   src={evento.imagenPortada}
                   alt={evento.advocacion}
-                  className="capa-virgen h-full w-auto max-w-[92%] object-contain [filter:drop-shadow(0_0_16px_rgba(255,250,210,0.9))_drop-shadow(0_0_46px_rgba(255,212,59,0.72))] will-change-transform"
+                  fetchPriority="high"
+                  decoding="async"
+                  className={`capa-virgen h-full w-auto max-w-[92%] object-contain ${
+                    modoLigero
+                      ? 'drop-shadow-[0_0_16px_rgba(255,212,59,0.65)]'
+                      : '[filter:drop-shadow(0_0_16px_rgba(255,250,210,0.9))_drop-shadow(0_0_46px_rgba(255,212,59,0.72))]'
+                  }`}
                 />
               </div>
 
@@ -131,7 +159,12 @@ export function Portada({ evento, invitado }: { evento: Evento; invitado: Invita
                     src={evento.imagenIglesiaPortada}
                     alt=""
                     aria-hidden
-                    className="capa-iglesia h-full w-auto max-w-[78%] object-contain [filter:drop-shadow(0_0_24px_rgba(255,222,95,0.52))_drop-shadow(0_10px_22px_rgba(0,0,0,0.45))] will-change-transform"
+                    decoding="async"
+                    className={`capa-iglesia h-full w-auto max-w-[78%] object-contain ${
+                      modoLigero
+                        ? 'drop-shadow-[0_8px_16px_rgba(0,0,0,0.42)]'
+                        : '[filter:drop-shadow(0_0_24px_rgba(255,222,95,0.52))_drop-shadow(0_10px_22px_rgba(0,0,0,0.45))]'
+                    }`}
                   />
                 </div>
               )}

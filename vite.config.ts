@@ -16,7 +16,10 @@ function openGraphDelEvento(): Plugin {
         '%OG_DESCRIPTION%': e.og?.descripcion ?? e.lema ?? '',
         '%OG_IMAGE%': base + (e.og?.imagen ?? 'og.jpg'),
         '%OG_URL%': base,
-        '%THEME_COLOR%': e.og?.colorTema ?? '#0e2c70',
+        '%THEME_COLOR%': e.og?.colorTema ?? '#064420',
+        '%EVENTO_TITULO%': e.fraternidad?.nombre ?? e.titulo,
+        '%EVENTO_LEMA%': e.lema ?? '',
+        '%EVENTO_LOCALIDAD%': `${e.localidad ?? ''} · ${e.anio ?? ''}`.trim(),
       }
       return Object.entries(valores).reduce(
         (h, [k, v]) => h.replaceAll(k, String(v).replace(/"/g, '&quot;')),
@@ -39,4 +42,22 @@ function excluirOriginales(): Plugin {
 export default defineConfig({
   base: './', // rutas relativas: el build funciona en cualquier subcarpeta del hosting
   plugins: [react(), tailwindcss(), openGraphDelEvento(), excluirOriginales()],
+  build: {
+    // Mayor compatibilidad con WebViews de lectores QR y celulares Android/iOS menos recientes
+    target: ['es2019', 'chrome80', 'safari13.1'],
+    cssTarget: ['chrome80', 'safari13.1'],
+    modulePreload: { polyfill: true },
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
+            return 'vendor-react'
+          }
+          if (id.includes('node_modules/gsap')) {
+            return 'vendor-gsap'
+          }
+        },
+      },
+    },
+  },
 })

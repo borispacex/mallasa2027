@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Evento, Invitado } from '../types'
-import { ScrollTrigger } from '../lib/animacion'
+import { obtenerEntornoNavegador } from '../lib/navegador'
 import { FranjaDorada, Icono, Ornamento } from './ui'
 import { Mixtura } from './Mixtura'
 import textos from '../data/textos.json'
@@ -24,14 +24,16 @@ export function Sobre({
 }) {
   const [fase, setFase] = useState<Fase>('sobre')
   const [paso, setPaso] = useState(0)
+  const [videoError, setVideoError] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const entorno = obtenerEntornoNavegador()
   const video = evento.videoIntro
+  const usarVideo = Boolean(video && !entorno.modoLigero && !videoError)
   const duracionMs = (video?.duracion ?? 8) * 1000
 
   useEffect(() => {
     const bloqueado = fase === 'sobre' || fase === 'intro'
     document.body.classList.toggle('bloqueado', bloqueado)
-    if (!bloqueado) requestAnimationFrame(() => ScrollTrigger.refresh())
     return () => document.body.classList.remove('bloqueado')
   }, [fase])
 
@@ -57,7 +59,7 @@ export function Sobre({
     }
   }, [fase, duracionMs, terminarIntro])
 
-  // Limpia el overlay al terminar la transición de salida y avisa al DeckZ
+  // Limpia el overlay al terminar la transición de salida
   useEffect(() => {
     if (fase !== 'saliendo') return
     alTerminar?.()
@@ -72,8 +74,12 @@ export function Sobre({
     alAbrir()
     const movimientoReducido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     if (video && !movimientoReducido) {
-      if (videoRef.current) {
-        videoRef.current.currentTime = 0
+      if (usarVideo && videoRef.current) {
+        try {
+          videoRef.current.currentTime = 0
+        } catch {
+          /* el video aún está cargando metadatos */
+        }
         videoRef.current.play().catch(() => {})
       }
       setPaso(0)
@@ -99,28 +105,43 @@ export function Sobre({
       >
         {video ? (
           <>
-            {/* Video de fondo sin controles: se siente como presentación cinematográfica, no como reproductor */}
-            <video
-              ref={videoRef}
-              src={video.src}
-              poster={video.poster}
-              autoPlay
-              muted
-              loop
-              playsInline
-              disablePictureInPicture
-              preload="auto"
-              aria-hidden
-              className={`pointer-events-none fixed inset-0 size-full object-cover transition-transform duration-[1200ms] ease-out ${
-                enIntro ? 'scale-105' : 'scale-100'
-              }`}
-            />
+            {/* Póster aéreo inmediato (36 KB) para evitar pantalla negra o trabas en WebViews */}
+            {video.poster && (
+              <img
+                src={video.poster}
+                alt=""
+                aria-hidden
+                fetchPriority="high"
+                className={`pointer-events-none fixed inset-0 size-full object-cover transition-transform duration-[1200ms] ease-out ${
+                  enIntro ? 'scale-105' : 'scale-100'
+                }`}
+              />
+            )}
+            {/* Video de fondo sin bloquear la carga inicial ni saturar WebViews */}
+            {usarVideo && (
+              <video
+                ref={videoRef}
+                src={video.src}
+                poster={video.poster}
+                autoPlay
+                muted
+                loop
+                playsInline
+                disablePictureInPicture
+                preload="metadata"
+                onError={() => setVideoError(true)}
+                aria-hidden
+                className={`pointer-events-none fixed inset-0 size-full object-cover transition-transform duration-[1200ms] ease-out ${
+                  enIntro ? 'scale-105' : 'scale-100'
+                }`}
+              />
+            )}
             {/* Velos separados por opacidad pura (GPU-only, sin animar backdrop-filter) */}
             <div
               aria-hidden
-              className={`pointer-events-none fixed inset-0 bg-gradient-to-b from-fondo/82 via-fondo/60 to-fondo/90 backdrop-blur-[2px] transition-opacity duration-700 ${
-                enIntro ? 'opacity-0' : 'opacity-100'
-              }`}
+              className={`pointer-events-none fixed inset-0 bg-gradient-to-b from-fondo/82 via-fondo/60 to-fondo/90 transition-opacity duration-700 ${
+                entorno.modoLigero ? '' : 'backdrop-blur-[2px]'
+              } ${enIntro ? 'opacity-0' : 'opacity-100'}`}
             />
             <div
               aria-hidden

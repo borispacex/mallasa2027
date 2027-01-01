@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { obtenerEntornoNavegador } from '../lib/navegador'
 
 interface Punto3D {
   x: number
@@ -40,7 +41,7 @@ function generarFormas(n: number): Punto3D[][] {
     const r2 = azar(i, 2)
     const r3 = azar(i, 3)
 
-    // 0. Portada: Halo y corona radiante de la Virgen de Candelaria (anillos + rayos de luz)
+    // 0. Portada: Halo y corona radiante de la Virgen de Candelaria
     if (i < n * 0.55) {
       const a = (i / (n * 0.55)) * Math.PI * 2
       const radio = 175 + (i % 2 === 0 ? 18 : -14) + Math.sin(a * 12) * 14
@@ -87,7 +88,7 @@ function generarFormas(n: number): Punto3D[][] {
       })
     }
 
-    // 3. Mallasa y Cartelera Musical: Constelación festiva en espiral expansiva
+    // 3. Cartelera Musical: Constelación festiva en espiral expansiva
     const esp = t * Math.PI * 6
     const radF = 55 + Math.sqrt(r1) * 245
     fiesta.push({
@@ -98,7 +99,7 @@ function generarFormas(n: number): Punto3D[][] {
 
     // 4. Libro 3D y Cierre: Llama de candela encendida (Candelaria) sobre anillo de oro
     if (i < n * 0.72) {
-      const h = r1 // 0 base -> 1 punta de la llama
+      const h = r1
       const ancho = Math.sin(h * Math.PI) * (1 - h * 0.35) * 110
       const phi = r2 * Math.PI * 2
       candela.push({
@@ -120,13 +121,16 @@ function generarFormas(n: number): Punto3D[][] {
 }
 
 /**
- * Lienzo 3D persistente a pantalla completa (inspirado en el morphing de partículas por scroll),
- * reinterpretado en clave festiva y devocional para la Virgen de Candelaria.
+ * Lienzo 3D persistente a pantalla completa (solo en navegadores completos con buena GPU).
+ * - Se desactiva automáticamente en WebViews / modo ligero y con `prefers-reduced-motion`.
+ * - Cachea maxScroll (cero reflows en requestAnimationFrame) y limita a ~30 fps en móvil.
  */
-export function LuzCandelariaCanvas() {
+export function LuzCandelariaCanvas({ activo = true }: { activo?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const desactivado = !activo || obtenerEntornoNavegador().modoLigero
 
   useEffect(() => {
+    if (desactivado) return
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     const canvas = canvasRef.current
     if (!canvas) return
@@ -134,35 +138,54 @@ export function LuzCandelariaCanvas() {
     if (!ctx) return
 
     const movil = window.innerWidth < 768
-    const cantidad = movil ? 120 : 200
+    const cantidad = movil ? 72 : 160
+    const intervaloMinMs = movil ? 32 : 16 // ~30 fps en móvil, ~60 fps en escritorio
     const formas = generarFormas(cantidad)
 
     const particulas: Particula[] = formas[0].map((p, i) => ({
       x: p.x,
       y: p.y,
       z: p.z,
-      tam: 1.6 + azar(i, 4) * 2.6,
+      tam: 1.6 + azar(i, 4) * 2.4,
       estrella: i % 3 === 0,
       color: PALETA_FE[i % PALETA_FE.length],
       fase: azar(i, 5) * Math.PI * 2,
-      vel: 0.8 + azar(i, 6) * 1.5,
+      vel: 0.8 + azar(i, 6) * 1.4,
     }))
 
     let ancho = 0
     let alto = 0
     let escala = 1
+    let maxScroll = 1
+    let scrollActual = window.scrollY || 0
+
+    const actualizarScrollMax = () => {
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+    }
 
     const ajustar = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      const dpr = Math.min(window.devicePixelRatio || 1, movil ? 1.25 : 1.5)
       ancho = window.innerWidth
       alto = window.innerHeight
       escala = Math.min(ancho, alto) / 520
       canvas.width = Math.floor(ancho * dpr)
       canvas.height = Math.floor(alto * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      actualizarScrollMax()
     }
     ajustar()
     window.addEventListener('resize', ajustar, { passive: true })
+
+    const alScroll = () => {
+      scrollActual = window.scrollY || 0
+    }
+    window.addEventListener('scroll', alScroll, { passive: true })
+
+    let ro: ResizeObserver | null = null
+    if ('ResizeObserver' in window) {
+      ro = new ResizeObserver(actualizarScrollMax)
+      ro.observe(document.body)
+    }
 
     let punteroX = 0
     let punteroY = 0
@@ -171,13 +194,14 @@ export function LuzCandelariaCanvas() {
       punteroX = (e.clientX / ancho - 0.5) * 0.35
       punteroY = (e.clientY / alto - 0.5) * 0.25
     }
-    window.addEventListener('pointermove', alMover, { passive: true })
+    if (!movil) window.addEventListener('pointermove', alMover, { passive: true })
 
     let raf = 0
     let tiempo = 0
+    let ultimoCuadro = 0
 
     const dibujarEstrella = (x: number, y: number, r: number) => {
-      const largo = r * 2.8
+      const largo = r * 2.6
       ctx.beginPath()
       ctx.moveTo(x - largo, y)
       ctx.lineTo(x + largo, y)
@@ -186,85 +210,85 @@ export function LuzCandelariaCanvas() {
       ctx.stroke()
     }
 
-    const cuadro = () => {
-      if (!document.hidden) {
-        tiempo += 0.008
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-        const progresoActual = Math.min(1, Math.max(0, window.scrollY / maxScroll))
-        const indiceExacto = progresoActual * (formas.length - 1)
-        const iA = Math.floor(indiceExacto)
-        const iB = Math.min(formas.length - 1, iA + 1)
-        const mezcla = indiceExacto - iA
-        const esFiesta = indiceExacto > 2.4 && indiceExacto < 3.6
-
-        ctx.clearRect(0, 0, ancho, alto)
-
-        // Rotación suave orbital + inclinación sutil por cursor
-        const rotY = tiempo * 0.42 + punteroX
-        const rotX = Math.sin(tiempo * 0.3) * 0.14 - punteroY
-        const cosY = Math.cos(rotY)
-        const sinY = Math.sin(rotY)
-        const cosX = Math.cos(rotX)
-        const sinX = Math.sin(rotX)
-        const focal = 520
-
-        const cx = ancho * 0.5
-        const cy = alto * 0.48
-
-        for (let i = 0; i < cantidad; i++) {
-          const p = particulas[i]
-          const a = formas[iA][i]
-          const b = formas[iB][i]
-
-          // Destino interpolado entre dos formas simbólicas + leve respiración viva
-          const tx = (a.x + (b.x - a.x) * mezcla) * escala
-          const ty = (a.y + (b.y - a.y) * mezcla) * escala + Math.sin(tiempo * p.vel + p.fase) * 5
-          const tz = (a.z + (b.z - a.z) * mezcla) * escala
-
-          p.x += (tx - p.x) * 0.055
-          p.y += (ty - p.y) * 0.055
-          p.z += (tz - p.z) * 0.055
-
-          // Rotación 3D Y -> X
-          const rx = p.x * cosY - p.z * sinY
-          const rz1 = p.x * sinY + p.z * cosY
-          const ry = p.y * cosX - rz1 * sinX
-          const rz = p.y * sinX + rz1 * cosX
-
-          const zCam = focal + rz + 240
-          if (zCam <= 40) continue
-          const factor = focal / zCam
-          const sx = cx + rx * factor
-          const sy = cy + ry * factor
-
-          const brillo = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(tiempo * 2.4 * p.vel + p.fase))
-          const alpha = Math.min(0.92, Math.max(0.18, brillo * factor * 0.95))
-          const radio = p.tam * factor
-          const color = esFiesta ? PALETA_FIESTA[i % PALETA_FIESTA.length] : p.color
-
-          ctx.globalAlpha = alpha
-          if (p.estrella) {
-            ctx.strokeStyle = color
-            ctx.lineWidth = Math.max(0.8, radio * 0.55)
-            dibujarEstrella(sx, sy, radio)
-          }
-          ctx.fillStyle = color
-          ctx.beginPath()
-          ctx.arc(sx, sy, radio, 0, Math.PI * 2)
-          ctx.fill()
-        }
-        ctx.globalAlpha = 1
-      }
+    const cuadro = (ahora: number) => {
       raf = requestAnimationFrame(cuadro)
+      if (document.hidden || ahora - ultimoCuadro < intervaloMinMs) return
+      ultimoCuadro = ahora
+
+      tiempo += movil ? 0.015 : 0.008
+      const progresoActual = Math.min(1, Math.max(0, scrollActual / maxScroll))
+      const indiceExacto = progresoActual * (formas.length - 1)
+      const iA = Math.floor(indiceExacto)
+      const iB = Math.min(formas.length - 1, iA + 1)
+      const mezcla = indiceExacto - iA
+      const esFiesta = indiceExacto > 2.4 && indiceExacto < 3.6
+
+      ctx.clearRect(0, 0, ancho, alto)
+
+      const rotY = tiempo * 0.42 + punteroX
+      const rotX = Math.sin(tiempo * 0.3) * 0.14 - punteroY
+      const cosY = Math.cos(rotY)
+      const sinY = Math.sin(rotY)
+      const cosX = Math.cos(rotX)
+      const sinX = Math.sin(rotX)
+      const focal = 520
+      const cx = ancho * 0.5
+      const cy = alto * 0.48
+      const pasoLerp = movil ? 0.09 : 0.055
+
+      for (let i = 0; i < cantidad; i++) {
+        const p = particulas[i]
+        const a = formas[iA][i]
+        const b = formas[iB][i]
+
+        const tx = (a.x + (b.x - a.x) * mezcla) * escala
+        const ty = (a.y + (b.y - a.y) * mezcla) * escala + Math.sin(tiempo * p.vel + p.fase) * 5
+        const tz = (a.z + (b.z - a.z) * mezcla) * escala
+
+        p.x += (tx - p.x) * pasoLerp
+        p.y += (ty - p.y) * pasoLerp
+        p.z += (tz - p.z) * pasoLerp
+
+        const rx = p.x * cosY - p.z * sinY
+        const rz1 = p.x * sinY + p.z * cosY
+        const ry = p.y * cosX - rz1 * sinX
+        const rz = p.y * sinX + rz1 * cosX
+
+        const zCam = focal + rz + 240
+        if (zCam <= 40) continue
+        const factor = focal / zCam
+        const sx = cx + rx * factor
+        const sy = cy + ry * factor
+
+        const brillo = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(tiempo * 2.4 * p.vel + p.fase))
+        const alpha = Math.min(0.92, Math.max(0.18, brillo * factor * 0.95))
+        const radio = p.tam * factor
+        const color = esFiesta ? PALETA_FIESTA[i % PALETA_FIESTA.length] : p.color
+
+        ctx.globalAlpha = alpha
+        if (p.estrella) {
+          ctx.strokeStyle = color
+          ctx.lineWidth = Math.max(0.8, radio * 0.55)
+          dibujarEstrella(sx, sy, radio)
+        }
+        ctx.fillStyle = color
+        ctx.beginPath()
+        ctx.arc(sx, sy, radio, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.globalAlpha = 1
     }
 
     raf = requestAnimationFrame(cuadro)
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', ajustar)
-      window.removeEventListener('pointermove', alMover)
+      window.removeEventListener('scroll', alScroll)
+      if (!movil) window.removeEventListener('pointermove', alMover)
+      ro?.disconnect()
     }
-  }, [])
+  }, [desactivado])
 
+  if (desactivado) return null
   return <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-0 z-[1] size-full" />
 }

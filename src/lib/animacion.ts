@@ -1,16 +1,19 @@
 import { useEffect, type RefObject } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { obtenerEntornoNavegador } from './navegador'
 
 gsap.registerPlugin(ScrollTrigger)
 
 export { gsap, ScrollTrigger }
 
 /**
- * Ejecuta animaciones GSAP + ScrollTrigger (ej. parallax) respetando `prefers-reduced-motion`.
+ * Ejecuta animaciones GSAP + ScrollTrigger (ej. parallax) respetando `prefers-reduced-motion`
+ * y desactivando scrub pesado automáticamente en WebViews / modo ligero.
  */
 export function useAnimacionScroll(ref: RefObject<HTMLElement | null>, configurar: () => void) {
   useEffect(() => {
+    if (obtenerEntornoNavegador().modoLigero) return
     const el = ref.current
     if (!el) return
     const ctx = gsap.context(() => {
@@ -25,8 +28,9 @@ export function useAnimacionScroll(ref: RefObject<HTMLElement | null>, configura
 }
 
 /**
- * Revela elementos en 3D con GSAP usando IntersectionObserver (nunca deja elementos
+ * Revela elementos con GSAP usando IntersectionObserver (nunca deja elementos
  * atrapados en opacity: 0 al cambiar entre móvil/desktop, saltar de sección o tras el video intro).
+ * En modo ligero (WebViews) usa una entrada 2D limpia sin perspectiva 3D costosa.
  */
 export function useRevelar3D(
   ref: RefObject<HTMLElement | null>,
@@ -39,6 +43,7 @@ export function useRevelar3D(
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     if (!('IntersectionObserver' in window)) return
 
+    const ligero = obtenerEntornoNavegador().modoLigero
     let animado = false
     const disparar = () => {
       if (animado) return
@@ -46,20 +51,21 @@ export function useRevelar3D(
       const objetivos = selector ? contenedor.querySelectorAll(selector) : contenedor
       gsap.fromTo(
         objetivos,
-        {
-          opacity: 0,
-          y: opciones?.y ?? 22,
-          rotateX: opciones?.rotateX ?? 8,
-          scale: 0.97,
-          transformPerspective: 900,
-        },
+        ligero
+          ? { opacity: 0, y: 12 }
+          : {
+              opacity: 0,
+              y: opciones?.y ?? 22,
+              rotateX: opciones?.rotateX ?? 8,
+              scale: 0.97,
+              transformPerspective: 900,
+            },
         {
           opacity: 1,
           y: 0,
-          rotateX: 0,
-          scale: 1,
-          duration: opciones?.duration ?? 0.52,
-          stagger: opciones?.stagger ?? 0.06,
+          ...(ligero ? {} : { rotateX: 0, scale: 1 }),
+          duration: ligero ? 0.28 : (opciones?.duration ?? 0.52),
+          stagger: ligero ? 0.03 : (opciones?.stagger ?? 0.06),
           ease: 'power3.out',
           clearProps: 'transform,opacity',
         },
@@ -73,7 +79,7 @@ export function useRevelar3D(
           io.disconnect()
         }
       },
-      { threshold: 0.06, rootMargin: '0px 0px -24px 0px' },
+      { threshold: 0.05, rootMargin: '0px 0px -16px 0px' },
     )
     io.observe(contenedor)
     return () => io.disconnect()

@@ -24,6 +24,7 @@ function TarjetaLugar({ lugar }: { lugar: Lugar }) {
             src={lugar.imagen}
             alt={lugar.nombre}
             loading="lazy"
+            decoding="async"
             className="size-full object-cover transition-transform duration-300 [@media(hover:hover)_and_(pointer:fine)]:hover:scale-105"
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-fondo/90 via-transparent to-transparent" />

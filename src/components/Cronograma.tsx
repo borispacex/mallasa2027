@@ -15,14 +15,17 @@ const CHISPAS = [
 ]
 
 /**
- * Celular (< 1024 px): selector segmentado simétrico por día (siempre arranca en el Día 1 salvo durante la fiesta).
+ * Celular (< 1024 px): selector segmentado simétrico por día (arranca en el día central del evento salvo durante la fiesta).
  * Escritorio (>= 1024 px): los 3 días visibles en columnas simultáneas.
  */
 export function Cronograma({ evento }: { evento: Evento }) {
   const dias = evento.cronograma
   const hoy = new Date().toISOString().slice(0, 10)
   const indiceHoy = dias.findIndex((d) => d.dia === hoy)
-  const [activo, setActivo] = useState(indiceHoy >= 0 ? indiceHoy : 0)
+  const indicePrincipal = dias.findIndex((d) => d.dia === evento.fecha.slice(0, 10))
+  const [activo, setActivo] = useState(
+    indiceHoy >= 0 ? indiceHoy : indicePrincipal >= 0 ? indicePrincipal : 0,
+  )
   const [pulso, setPulso] = useState(0)
   const gridRef = useRef<HTMLDivElement>(null)
   const nombreLugar = (id?: string) => evento.lugares.find((l) => l.id === id)?.nombre ?? id

@@ -1,45 +1,37 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { wiphalaUrl } from '../lib/wiphala'
-import { gsap } from '../lib/animacion'
 
-/** Barra dorada superior que avanza suavemente al bajar el scroll (GSAP ScrollTrigger). */
+/** Barra dorada superior que avanza suavemente al bajar el scroll (GPU puro, sin dependencias externas). */
 export function ProgresoScroll() {
   const barraRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = barraRef.current
     if (!el) return
-    const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia()
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.fromTo(
-          el,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            ease: 'none',
-            scrollTrigger: { trigger: document.documentElement, start: 'top top', end: 'bottom bottom', scrub: 0.2 },
-          },
-        )
-      })
-      mm.add('(prefers-reduced-motion: reduce)', () => {
-        gsap.fromTo(
-          el,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            ease: 'none',
-            scrollTrigger: { trigger: document.documentElement, start: 'top top', end: 'bottom bottom', scrub: true },
-          },
-        )
-      })
-    })
-    return () => ctx.revert()
+    let raf = 0
+    const actualizar = () => {
+      raf = 0
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+      const p = Math.min(1, Math.max(0, window.scrollY / max))
+      el.style.transform = `scaleX(${p})`
+    }
+    const alScroll = () => {
+      if (!raf) raf = requestAnimationFrame(actualizar)
+    }
+    actualizar()
+    window.addEventListener('scroll', alScroll, { passive: true })
+    window.addEventListener('resize', alScroll, { passive: true })
+    return () => {
+      if (raf) cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', alScroll)
+      window.removeEventListener('resize', alScroll)
+    }
   }, [])
   return (
     <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-40 h-1 bg-black/20">
       <div
         ref={barraRef}
-        className="h-full origin-left bg-gradient-to-r from-oro-oscuro via-oro to-[#fff6b0] shadow-[0_0_12px_var(--c-oro)]"
+        style={{ transform: 'scaleX(0)' }}
+        className="h-full origin-left bg-gradient-to-r from-oro-oscuro via-oro to-[#fff6b0] shadow-[0_0_10px_var(--c-oro)]"
       />
     </div>
   )

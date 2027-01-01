@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
+import { obtenerEntornoNavegador } from '../lib/navegador'
 
 const COLORES = ['#ffd21f', '#e30613', '#00963f', '#ffffff', '#f39200', '#35b6ff', '#ff6fb5']
 
@@ -8,18 +9,26 @@ const azar = (i: number, semilla: number) => {
   return x - Math.floor(x)
 }
 
-/** Lluvia de mixtura (papel picado), como cuando se recibe a los Prestes. Cae una sola vez. */
-export function Mixtura({ cantidad = 90 }: { cantidad?: number }) {
+/** Lluvia de mixtura (papel picado), como cuando se recibe a los Prestes. Adaptada al dispositivo. */
+export function Mixtura({ cantidad }: { cantidad?: number }) {
   const [activa, setActiva] = useState(true)
+  const entorno = obtenerEntornoNavegador()
+  const total =
+    cantidad ?? (entorno.modoLigero ? 24 : typeof window !== 'undefined' && window.innerWidth < 768 ? 44 : 72)
+
   useEffect(() => {
-    const id = setTimeout(() => setActiva(false), 4200)
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setActiva(false)
+      return
+    }
+    const id = setTimeout(() => setActiva(false), 4000)
     return () => clearTimeout(id)
   }, [])
   if (!activa) return null
 
   return (
     <div className="mixtura" aria-hidden>
-      {Array.from({ length: cantidad }, (_, i) => (
+      {Array.from({ length: total }, (_, i) => (
         <i
           key={i}
           style={
@@ -30,9 +39,9 @@ export function Mixtura({ cantidad = 90 }: { cantidad?: number }) {
               background: COLORES[i % COLORES.length],
               borderRadius: i % 3 === 0 ? '50%' : '2px',
               animationDuration: `${2.2 + azar(i, 4) * 1.4}s`,
-              animationDelay: `${azar(i, 5) * 0.5}s`,
-              '--viento': `${(azar(i, 6) - 0.5) * 180}px`,
-              '--giro': `${(azar(i, 7) - 0.5) * 1440}deg`,
+              animationDelay: `${0.12 + azar(i, 5) * 0.45}s`,
+              '--viento': `${(azar(i, 6) - 0.5) * 160}px`,
+              '--giro': `${(azar(i, 7) - 0.5) * 1080}deg`,
             } as CSSProperties
           }
         />

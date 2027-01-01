@@ -22,9 +22,222 @@
     <meta property="og:url" content="%OG_URL%" />
     <meta name="twitter:card" content="summary_large_image" />
 
+    <!-- CSS crítico inmediato: garantiza que nunca se vea una pantalla blanca al escanear el QR -->
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: #064420;
+        color: #f8faf8;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      #arranque-qr {
+        min-height: 100vh;
+        display: -webkit-flex;
+        display: flex;
+        -webkit-flex-direction: column;
+        flex-direction: column;
+        -webkit-align-items: center;
+        align-items: center;
+        -webkit-justify-content: center;
+        justify-content: center;
+        padding: 24px;
+        text-align: center;
+        background: linear-gradient(180deg, #064420 0%, #0d7537 50%, #064420 100%);
+        box-sizing: border-box;
+      }
+      #arranque-qr .sello {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: #ffd43b;
+        margin: 0;
+      }
+      #arranque-qr .titulo {
+        margin: 14px 0 8px;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 28px;
+        line-height: 1.15;
+        font-weight: 700;
+        color: #fff6c8;
+      }
+      #arranque-qr .lema {
+        margin: 0;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-style: italic;
+        font-size: 16px;
+        color: rgba(255, 255, 255, 0.9);
+        max-width: 340px;
+      }
+      #arranque-qr .pulso {
+        margin-top: 24px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 212, 59, 0.28);
+        border-top-color: #ffd43b;
+        -webkit-animation: qr-girar 0.9s linear infinite;
+        animation: qr-girar 0.9s linear infinite;
+      }
+      #arranque-qr .estado {
+        margin-top: 12px;
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgba(255, 246, 200, 0.8);
+      }
+      #rescate-qr {
+        display: none;
+        margin-top: 22px;
+        padding: 18px;
+        max-width: 360px;
+        border-radius: 18px;
+        background: rgba(4, 38, 18, 0.92);
+        border: 1px solid rgba(255, 212, 59, 0.45);
+      }
+      #rescate-qr p {
+        margin: 0 0 14px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: rgba(255, 255, 255, 0.92);
+      }
+      #rescate-qr .btn-oro {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 18px;
+        border-radius: 999px;
+        border: 0;
+        background: linear-gradient(180deg, #fff5be, #ffd43b, #c78b0e);
+        color: #2b1a00;
+        font-weight: 700;
+        font-size: 14px;
+        text-decoration: none;
+        cursor: pointer;
+        margin-bottom: 10px;
+      }
+      #rescate-qr .btn-sec {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 11px 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 212, 59, 0.5);
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        margin-bottom: 8px;
+      }
+      @-webkit-keyframes qr-girar {
+        to { -webkit-transform: rotate(360deg); }
+      }
+      @keyframes qr-girar {
+        to { transform: rotate(360deg); }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="arranque-qr" role="status" aria-live="polite">
+        <p class="sello">✦ %EVENTO_LOCALIDAD% ✦</p>
+        <h1 class="titulo">%EVENTO_TITULO%</h1>
+        <p class="lema">%EVENTO_LEMA%</p>
+        <div id="qr-spinner" class="pulso" aria-hidden="true"></div>
+        <p id="qr-estado" class="estado">Cargando invitación…</p>
+
+        <div id="rescate-qr">
+          <p>
+            El visor integrado de tu lector QR o aplicación no pudo cargar la invitación interactiva.
+            Ábrela en <strong>Chrome</strong> o <strong>Safari</strong> para verla completa y fluida.
+          </p>
+          <a id="qr-btn-chrome" class="btn-oro" href="#" style="display:none">Abrir en Chrome</a>
+          <button id="qr-btn-copiar" class="btn-sec" type="button">Copiar enlace para abrir en navegador</button>
+          <button id="qr-btn-reintentar" class="btn-sec" type="button">Reintentar</button>
+        </div>
+
+        <noscript>
+          <div style="margin-top:20px;padding:16px;border-radius:16px;background:rgba(4,38,18,0.92);border:1px solid rgba(255,212,59,0.5);max-width:340px">
+            <p style="margin:0;font-size:13px;line-height:1.5">
+              Tu lector QR bloqueó JavaScript. Toca el menú del lector (⋮) y elige
+              <strong>«Abrir en Chrome»</strong> o <strong>«Abrir en el navegador»</strong>.
+            </p>
+          </div>
+        </noscript>
+      </div>
+    </div>
+
+    <!-- Script clásico ES5: detecta fallos de carga en lectores QR antiguos y ofrece rescate inmediato -->
+    <script>
+      (function () {
+        var mostrado = false;
+        function mostrarRescate() {
+          if (mostrado || window.__APP_MONTADA) return;
+          mostrado = true;
+          var spinner = document.getElementById('qr-spinner');
+          var estado = document.getElementById('qr-estado');
+          var rescate = document.getElementById('rescate-qr');
+          if (spinner) spinner.style.display = 'none';
+          if (estado) estado.textContent = 'Visor limitado detectado';
+          if (!rescate) return;
+          rescate.style.display = 'block';
+
+          var ua = navigator.userAgent || '';
+          var esAndroid = /Android/i.test(ua);
+          var btnChrome = document.getElementById('qr-btn-chrome');
+          if (esAndroid && btnChrome && location.protocol.indexOf('http') === 0) {
+            var esquema = location.protocol.replace(':', '');
+            var destino = location.host + location.pathname + location.search + location.hash;
+            btnChrome.href =
+              'intent://' +
+              destino +
+              '#Intent;scheme=' +
+              esquema +
+              ';package=com.android.chrome;S.browser_fallback_url=' +
+              encodeURIComponent(location.href) +
+              ';end';
+            btnChrome.style.display = 'block';
+          }
+
+          var btnCopiar = document.getElementById('qr-btn-copiar');
+          if (btnCopiar) {
+            btnCopiar.onclick = function () {
+              try {
+                var a = document.createElement('textarea');
+                a.value = location.href;
+                a.setAttribute('readonly', '');
+                a.style.position = 'fixed';
+                a.style.opacity = '0';
+                document.body.appendChild(a);
+                a.select();
+                document.execCommand('copy');
+                document.body.removeChild(a);
+                btnCopiar.textContent = '¡Enlace copiado! Pégalo en Chrome o Safari';
+              } catch (e) {
+                btnCopiar.textContent = location.href;
+              }
+            };
+          }
+
+          var btnReintentar = document.getElementById('qr-btn-reintentar');
+          if (btnReintentar) {
+            btnReintentar.onclick = function () {
+              location.reload();
+            };
+          }
+        }
+
+        window.addEventListener('error', function () {
+          setTimeout(mostrarRescate, 1200);
+        });
+        // Si en 7 s el módulo principal no montó React, muestra el rescate amigable
+        setTimeout(mostrarRescate, 7000);
+      })();
+    </script>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
