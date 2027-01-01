@@ -170,7 +170,21 @@
       </div>
     </div>
 
-    <!-- Script clásico ES5: detecta fallos de carga en lectores QR antiguos y ofrece rescate inmediato -->
+    <!-- Polyfills mínimos ES5 para WebViews antiguos (antes de React) -->
+    <script>
+      if (typeof globalThis === 'undefined') {
+        window.globalThis = window;
+      }
+      if (typeof queueMicrotask !== 'function') {
+        window.queueMicrotask = function (cb) {
+          Promise.resolve().then(cb).catch(function (err) {
+            setTimeout(function () { throw err; }, 0);
+          });
+        };
+      }
+    </script>
+
+    <!-- Script clásico ES5: detecta fallos reales de carga en lectores QR sin JS o con error -->
     <script>
       (function () {
         var mostrado = false;
@@ -181,7 +195,7 @@
           var estado = document.getElementById('qr-estado');
           var rescate = document.getElementById('rescate-qr');
           if (spinner) spinner.style.display = 'none';
-          if (estado) estado.textContent = 'Visor limitado detectado';
+          if (estado) estado.textContent = 'No se pudo iniciar en este visor';
           if (!rescate) return;
           rescate.style.display = 'block';
 
@@ -231,10 +245,10 @@
         }
 
         window.addEventListener('error', function () {
-          setTimeout(mostrarRescate, 1200);
+          setTimeout(mostrarRescate, 2000);
         });
-        // Si en 7 s el módulo principal no montó React, muestra el rescate amigable
-        setTimeout(mostrarRescate, 7000);
+        // Si en 12 s no montó React, muestra el rescate
+        setTimeout(mostrarRescate, 12000);
       })();
     </script>
 

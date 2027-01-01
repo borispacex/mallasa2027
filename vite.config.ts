@@ -29,6 +29,28 @@ function openGraphDelEvento(): Plugin {
   }
 }
 
+/**
+ * Convierte el script final de producción de `<script type="module" crossorigin>`
+ * a `<script defer>` clásico (junto con formato IIFE) y elimina `crossorigin` del CSS.
+ * Esto garantiza compatibilidad con lectores QR y WebViews Android/iOS que bloquean
+ * módulos ES o peticiones CORS estrictas.
+ */
+function scriptClasicoCompatible(): Plugin {
+  return {
+    name: 'script-clasico-compatible',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        return html
+          .replace(/<link rel="modulepreload"[^>]*>\s*/g, '')
+          .replace(/<script\s+type="module"\s+(?:crossorigin\s+)?src="([^"]+)"><\/script>/g, '<script defer src="$1"></script>')
+          .replace(/<link\s+rel="stylesheet"\s+crossorigin\s+href="([^"]+)">/g, '<link rel="stylesheet" href="$1">')
+      },
+    },
+  }
+}
+
 // Evita empaquetar en dist/ los originales pesados de public/pagina (PNG/PDF/MP4 sin optimizar).
 function excluirOriginales(): Plugin {
   return {
@@ -41,22 +63,16 @@ function excluirOriginales(): Plugin {
 
 export default defineConfig({
   base: './', // rutas relativas: el build funciona en cualquier subcarpeta del hosting
-  plugins: [react(), tailwindcss(), openGraphDelEvento(), excluirOriginales()],
+  plugins: [react(), tailwindcss(), openGraphDelEvento(), scriptClasicoCompatible(), excluirOriginales()],
   build: {
-    // Mayor compatibilidad con WebViews de lectores QR y celulares Android/iOS menos recientes
-    target: ['es2019', 'chrome80', 'safari13.1'],
-    cssTarget: ['chrome80', 'safari13.1'],
-    modulePreload: { polyfill: true },
+    // Sintaxis ES2015 clásica en un solo archivo IIFE: funciona en cualquier WebView y lector QR
+    target: ['es2015', 'chrome60', 'safari11'],
+    cssTarget: ['chrome60', 'safari11'],
+    modulePreload: false,
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
-            return 'vendor-react'
-          }
-          if (id.includes('node_modules/gsap')) {
-            return 'vendor-gsap'
-          }
-        },
+        format: 'iife',
+        inlineDynamicImports: true,
       },
     },
   },

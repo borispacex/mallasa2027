@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import datos from './data/evento.json'
 import type { Evento, SeccionId } from './types'
 import { aplicarTema } from './themes'
@@ -10,9 +10,7 @@ import { Navegacion } from './components/Navegacion'
 import { IndicadorLateral, type ItemSeccion } from './components/IndicadorLateral'
 import { ProgresoScroll } from './components/ui'
 import { LuzCandelariaCanvas } from './components/LuzCandelariaCanvas'
-
-const cargarContenido = () => import('./components/ContenidoInvitacion')
-const ContenidoInvitacion = lazy(cargarContenido)
+import ContenidoInvitacion from './components/ContenidoInvitacion'
 
 const evento = datos as Evento
 aplicarTema(evento.tema)
@@ -52,14 +50,6 @@ export default function App() {
   const audio = useRef<HTMLAudioElement>(null)
   const [abierto, setAbierto] = useState(false)
   const [activo, setActivo] = useState(0)
-
-  // Precarga silenciosa del cuerpo principal apenas se muestra el sobre (al abrir ya está listo)
-  useEffect(() => {
-    const id = setTimeout(() => {
-      cargarContenido().catch(() => {})
-    }, 180)
-    return () => clearTimeout(id)
-  }, [])
 
   const abrir = () => {
     setAbierto(true)
@@ -124,15 +114,7 @@ export default function App() {
         <>
           <Navegacion evento={evento} items={itemsMenu} activo={activo} alIr={irASeccion} />
           <IndicadorLateral items={itemsMenu} activo={activo} alIr={irASeccion} />
-          <Suspense
-            fallback={
-              <div className="flex min-h-screen items-center justify-center px-6 text-center text-sm text-oro/90">
-                Preparando la invitación…
-              </div>
-            }
-          >
-            <ContenidoInvitacion evento={evento} invitado={invitado} />
-          </Suspense>
+          <ContenidoInvitacion evento={evento} invitado={invitado} />
           {evento.musica && <Musica audio={audio} />}
         </>
       )}

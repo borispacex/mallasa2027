@@ -5,40 +5,64 @@ export const diaComoFecha = (dia: string) => new Date(`${dia}T12:00:00-04:00`)
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
+function formatoFecha(f: Date, opciones: Intl.DateTimeFormatOptions): string {
+  try {
+    return f.toLocaleDateString('es-BO', { ...opciones, timeZone: ZONA })
+  } catch {
+    try {
+      return f.toLocaleDateString('es', opciones)
+    } catch {
+      return f.toDateString()
+    }
+  }
+}
+
+function formatoHora(f: Date, opciones: Intl.DateTimeFormatOptions): string {
+  try {
+    return f.toLocaleTimeString('es-BO', { ...opciones, timeZone: ZONA })
+  } catch {
+    try {
+      return f.toLocaleTimeString('es', opciones)
+    } catch {
+      return `${String(f.getHours()).padStart(2, '0')}:${String(f.getMinutes()).padStart(2, '0')}`
+    }
+  }
+}
+
 /** "Lunes 1 de febrero" */
 export function diaLargo(dia: string): string {
   const f = diaComoFecha(dia)
-  const semana = f.toLocaleDateString('es-BO', { weekday: 'long', timeZone: ZONA })
-  const num = f.toLocaleDateString('es-BO', { day: 'numeric', timeZone: ZONA })
-  const mes = f.toLocaleDateString('es-BO', { month: 'long', timeZone: ZONA })
+  const semana = formatoFecha(f, { weekday: 'long' })
+  const num = formatoFecha(f, { day: 'numeric' })
+  const mes = formatoFecha(f, { month: 'long' })
   return `${capital(semana)} ${num} de ${mes}`
 }
 
 /** "Lun 1" */
 export function diaCorto(dia: string): string {
   const f = diaComoFecha(dia)
-  const semana = f.toLocaleDateString('es-BO', { weekday: 'short', timeZone: ZONA }).replace('.', '')
-  const num = f.toLocaleDateString('es-BO', { day: 'numeric', timeZone: ZONA })
+  const semana = formatoFecha(f, { weekday: 'short' }).replace('.', '')
+  const num = formatoFecha(f, { day: 'numeric' })
   return `${capital(semana)} ${num}`
 }
 
 /** Fecha completa desde ISO con hora: "martes, 2 de febrero de 2027" */
 export function fechaLarga(iso: string): string {
-  return capital(new Date(iso).toLocaleDateString('es-BO', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: ZONA,
-  }))
+  return capital(
+    formatoFecha(new Date(iso), {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }),
+  )
 }
 
 export function horaDe(iso: string): string {
-  return new Date(iso).toLocaleTimeString('es-BO', {
+  return formatoHora(new Date(iso), {
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
-    timeZone: ZONA,
   })
 }
 
