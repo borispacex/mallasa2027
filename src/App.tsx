@@ -80,7 +80,7 @@ export default function App() {
     let raf = 0
     const actualizar = () => {
       raf = 0
-      const mitad = window.innerHeight * 0.42
+      const mitad = (window.innerHeight || window.screen?.height || 700) * 0.42
       let indice = 0
       for (let i = 0; i < itemsMenu.length; i++) {
         const el = document.getElementById(itemsMenu[i].id)

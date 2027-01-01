@@ -41,7 +41,7 @@ export function useRevelar3D(
     const contenedor = ref.current
     if (!contenedor) return
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    if (!('IntersectionObserver' in window)) return
+    if (!('IntersectionObserver' in window) || (window.innerHeight || 0) < 120) return
 
     const ligero = obtenerEntornoNavegador().modoLigero
     let animado = false

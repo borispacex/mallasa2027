@@ -89,7 +89,7 @@ export function Aparecer({
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    if (!('IntersectionObserver' in window)) return setVisible(true)
+    if (!('IntersectionObserver' in window) || (window.innerHeight || 0) < 120) return setVisible(true)
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Evento, Invitado } from '../types'
 import { obtenerEntornoNavegador } from '../lib/navegador'
 import { FranjaDorada, Icono, Ornamento } from './ui'
@@ -6,6 +6,16 @@ import { Mixtura } from './Mixtura'
 import textos from '../data/textos.json'
 
 type Fase = 'sobre' | 'intro' | 'saliendo' | 'oculto'
+
+/**
+ * Detecta WebViews embebidos con `layout_height="wrap_content"` (como Escáner QR v3.6.0),
+ * donde `window.innerHeight` y `100vh` valen `0` y cualquier contenedor `position: fixed; inset: 0`
+ * colapsa a 0 px dejando la pantalla completamente en blanco.
+ */
+function esViewportSinAlto(): boolean {
+  if (typeof window === 'undefined') return false
+  return (window.innerHeight || 0) < 120
+}
 
 /**
  * Primera pantalla. El clic en "Abrir invitación" desbloquea el audio en celular (iPhone/Android),
@@ -25,17 +35,25 @@ export function Sobre({
   const [fase, setFase] = useState<Fase>('sobre')
   const [paso, setPaso] = useState(0)
   const [videoError, setVideoError] = useState(false)
+  const [sinAlto, setSinAlto] = useState(() => esViewportSinAlto())
   const videoRef = useRef<HTMLVideoElement>(null)
   const entorno = obtenerEntornoNavegador()
   const video = evento.videoIntro
-  const usarVideo = Boolean(video && !entorno.modoLigero && !videoError)
+  const usarVideo = Boolean(video && !entorno.modoLigero && !sinAlto && !videoError)
   const duracionMs = (video?.duracion ?? 8) * 1000
 
   useEffect(() => {
-    const bloqueado = fase === 'sobre' || fase === 'intro'
+    const actualizar = () => setSinAlto(esViewportSinAlto())
+    actualizar()
+    window.addEventListener('resize', actualizar, { passive: true })
+    return () => window.removeEventListener('resize', actualizar)
+  }, [])
+
+  useEffect(() => {
+    const bloqueado = !sinAlto && (fase === 'sobre' || fase === 'intro')
     document.body.classList.toggle('bloqueado', bloqueado)
     return () => document.body.classList.remove('bloqueado')
-  }, [fase])
+  }, [fase, sinAlto])
 
   const terminarIntro = useCallback(() => {
     setFase((actual) => (actual === 'intro' || actual === 'sobre' ? 'saliendo' : actual))
@@ -63,9 +81,9 @@ export function Sobre({
   useEffect(() => {
     if (fase !== 'saliendo') return
     alTerminar?.()
-    const id = setTimeout(() => setFase('oculto'), 950)
+    const id = setTimeout(() => setFase('oculto'), sinAlto ? 120 : 950)
     return () => clearTimeout(id)
-  }, [fase, alTerminar])
+  }, [fase, alTerminar, sinAlto])
 
   // Inicia el video suavemente solo cuando el usuario ya entró a la fase 'intro'
   useEffect(() => {
@@ -81,11 +99,15 @@ export function Sobre({
   }, [fase, usarVideo])
 
   // El sobre desaparece, pero la mixtura sigue cayendo sobre la invitación
-  if (fase === 'oculto') return <Mixtura />
+  if (fase === 'oculto') return sinAlto ? null : <Mixtura />
 
   const abrir = () => {
     alAbrir()
     const movimientoReducido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (sinAlto) {
+      setFase('oculto')
+      return
+    }
     if (video && !movimientoReducido) {
       setPaso(0)
       setFase('intro')
@@ -96,14 +118,27 @@ export function Sobre({
 
   const saliendo = fase === 'saliendo'
   const enIntro = fase === 'intro'
+  const enSobre = fase === 'sobre'
+
+  // En fase 'sobre' usamos flujo normal (`relative min-h-[100dvh]`) para que WebViews con
+  // `wrap_content` (`innerHeight === 0`) midan el contenido real y NUNCA colapsen a pantalla blanca.
+  const estiloContenedor: CSSProperties = {
+    backgroundColor: '#064420',
+    ...(sinAlto && enSobre
+      ? { minHeight: `${Math.max(window.screen?.availHeight || 720, 680)}px` }
+      : {}),
+  }
+  const posicionCapaFondo = enSobre ? 'absolute inset-0' : 'fixed inset-0'
 
   return (
     <>
-      {saliendo && <Mixtura />}
+      {saliendo && !sinAlto && <Mixtura />}
       <div
-        style={{ backgroundColor: '#064420' }}
-        className={`sobre fixed inset-0 z-50 flex flex-col overflow-x-hidden bg-fondo ${
-          enIntro || saliendo ? 'overflow-hidden' : 'overflow-y-auto'
+        style={estiloContenedor}
+        className={`sobre z-50 flex flex-col overflow-x-hidden bg-fondo ${
+          enSobre
+            ? 'relative min-h-screen min-h-[100dvh] w-full'
+            : 'fixed inset-0 overflow-hidden'
         } ${saliendo ? (video ? 'intro-saliendo pointer-events-none' : 'sobre-abriendo pointer-events-none') : ''}`}
         role="dialog"
         aria-modal="true"
@@ -111,19 +146,19 @@ export function Sobre({
       >
         {video ? (
           <>
-            {/* Póster aéreo inmediato (36 KB): evita montar <video> al abrir el QR y elimina el bug de pantalla blanca en Android WebView */}
+            {/* Póster aéreo inmediato (36 KB) */}
             {video.poster && (
               <img
                 src={video.poster}
                 alt=""
                 aria-hidden
                 fetchPriority="high"
-                className={`pointer-events-none fixed inset-0 size-full object-cover transition-transform duration-[1200ms] ease-out ${
+                className={`pointer-events-none ${posicionCapaFondo} size-full object-cover transition-transform duration-[1200ms] ease-out ${
                   enIntro ? 'scale-105' : 'scale-100'
                 }`}
               />
             )}
-            {/* El <video> solo se monta cuando el usuario toca "Abrir invitación" (nunca en el primer pintado del WebView) */}
+            {/* El <video> solo se monta cuando el usuario toca "Abrir invitación" */}
             {enIntro && usarVideo && (
               <video
                 ref={videoRef}
@@ -140,14 +175,14 @@ export function Sobre({
                 className="pointer-events-none fixed inset-0 size-full scale-105 object-cover transition-transform duration-[1200ms] ease-out"
               />
             )}
-            {/* Velos con respaldo rgba estándar (sin backdrop-filter a pantalla completa que bloquea Android WebView) */}
+            {/* Velos con respaldo rgba estándar */}
             <div
               aria-hidden
               style={{
                 background:
                   'linear-gradient(180deg, rgba(6,68,32,0.82) 0%, rgba(6,68,32,0.6) 50%, rgba(6,68,32,0.92) 100%)',
               }}
-              className={`pointer-events-none fixed inset-0 transition-opacity duration-700 ${
+              className={`pointer-events-none ${posicionCapaFondo} transition-opacity duration-700 ${
                 enIntro ? 'opacity-0' : 'opacity-100'
               }`}
             />
@@ -157,14 +192,13 @@ export function Sobre({
                 background:
                   'linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.6) 100%)',
               }}
-              className={`pointer-events-none fixed inset-0 transition-opacity duration-700 ${
+              className={`pointer-events-none ${posicionCapaFondo} transition-opacity duration-700 ${
                 enIntro ? 'opacity-100' : 'opacity-0'
               }`}
             />
           </>
         ) : (
           <>
-            {/* Dos hojas que se abren como las puertas de la iglesia (cuando no hay video) */}
             <div className="sobre-hoja sobre-izquierda brillo" aria-hidden />
             <div className="sobre-hoja sobre-derecha brillo" aria-hidden />
           </>
@@ -228,7 +262,6 @@ export function Sobre({
               )}
             </div>
 
-            {/* Barra de progreso dorada muy sutil, estilo historia/presentación */}
             <div className="w-full max-w-md">
               <div className="h-1 w-full overflow-hidden rounded-full bg-white/25 backdrop-blur-sm">
                 <div
@@ -240,7 +273,7 @@ export function Sobre({
           </div>
         )}
 
-        {/* Pantalla inicial minimalista y ultra-liviana (sin recuadro Señor(a), cabe sin scroll en cualquier móvil) */}
+        {/* Pantalla inicial minimalista y ultra-liviana */}
         {!enIntro && (
           <>
             <FranjaDorada className="sobre-contenido relative z-10 shrink-0 px-6 pt-4" />
@@ -265,9 +298,8 @@ export function Sobre({
 
               <p className="max-w-sm font-serif text-lg italic text-white/95 sm:text-2xl">{evento.lema}</p>
 
-              {/* Saludo personalizado discreto solo cuando el enlace trae invitado (?n= o ?i=) */}
               {invitado.nombre && (
-                <p className="mt-5 rounded-full border border-oro/40 bg-black/30 px-4 py-1.5 text-xs font-medium text-white/90 backdrop-blur-sm sm:text-sm">
+                <p className="mt-5 rounded-full border border-oro/40 bg-black/30 px-4 py-1.5 text-xs font-medium text-white/90 sm:text-sm">
                   {textos.portada.paraInvitado} <strong className="text-oro">{invitado.nombre}</strong>
                   {' · '}
                   <span className="text-white/80">
