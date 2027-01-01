@@ -31,7 +31,7 @@ function openGraphDelEvento(): Plugin {
 
 /**
  * Quita las referencias duplicadas `.woff` de @fontsource dejando solo `.woff2`
- * (compatible desde Android 5 WebView / Chrome 36 / Safari 10), ahorrando 8 archivos de fuente.
+ * y usa `font-display: block` para evitar el parpadeo/cambio de tipografía (FOUT) al entrar.
  */
 function soloFuentesWoff2(): Plugin {
   return {
@@ -39,7 +39,9 @@ function soloFuentesWoff2(): Plugin {
     enforce: 'pre',
     transform(code, id) {
       if (id.includes('@fontsource') && id.endsWith('.css')) {
-        return code.replace(/,\s*url\([^)]+\.woff\)\s*format\(['"]woff['"]\)/g, '')
+        return code
+          .replace(/,\s*url\([^)]+\.woff\)\s*format\(['"]woff['"]\)/g, '')
+          .replace(/font-display:\s*swap/g, 'font-display: block')
       }
     },
   }
@@ -47,8 +49,8 @@ function soloFuentesWoff2(): Plugin {
 
 /**
  * Convierte el script final de producción de `<script type="module" crossorigin>`
- * a `<script defer>` clásico (junto con formato IIFE) y elimina `crossorigin` del CSS.
- * Garantiza compatibilidad con lectores QR y WebViews Android/iOS sin afectar `npm run dev`.
+ * a `<script defer>` clásico (junto con formato IIFE), elimina `crossorigin` del CSS
+ * y precarga las fuentes críticas del sobre para que aparezcan sin parpadeo desde el primer frame.
  */
 function scriptClasicoCompatible(): Plugin {
   return {
@@ -56,12 +58,26 @@ function scriptClasicoCompatible(): Plugin {
     apply: 'build',
     transformIndexHtml: {
       order: 'post',
-      handler(html) {
+      handler(html, ctx) {
+        const preloads: string[] = []
+        if (ctx.bundle) {
+          for (const fileName of Object.keys(ctx.bundle)) {
+            if (
+              fileName.includes('cormorant-garamond-latin-700-normal') ||
+              fileName.includes('cormorant-garamond-latin-500-italic') ||
+              fileName.includes('montserrat-latin-600-normal')
+            ) {
+              preloads.push(
+                `    <link rel="preload" as="font" type="font/woff2" href="./${fileName}" crossorigin>`,
+              )
+            }
+          }
+        }
         return html
           .replace(/<link rel="modulepreload"[^>]*>\s*/g, '')
           .replace(
             /<script\s+type="module"\s+(?:crossorigin\s+)?src="([^"]+)"><\/script>/g,
-            '<script defer src="$1"></script>',
+            `${preloads.length ? `${preloads.join('\n')}\n    ` : ''}<script defer src="$1"></script>`,
           )
           .replace(
             /<link\s+rel="stylesheet"\s+crossorigin\s+href="([^"]+)">/g,

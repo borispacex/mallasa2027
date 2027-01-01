@@ -38,12 +38,18 @@ export function Invitacion({ evento }: { evento: Evento }) {
   return (
     <Seccion id="invitacion" ancho="max-w-3xl">
       <Pergamino>
-        <p className="font-script text-[clamp(1.85rem,7vw,3.1rem)] text-rojo">{evento.anfitriones.titulo}</p>
-        <p className="mt-1.5 font-serif text-lg font-bold tracking-wide text-tinta sm:mt-2 sm:text-2xl">
-          {evento.anfitriones.nombres.join(' y ')}
+        <p className="font-script text-[clamp(1.95rem,7.2vw,3.2rem)] leading-tight text-rojo">
+          {evento.anfitriones.titulo}
         </p>
+        <ul className="mt-2 flex flex-col items-center gap-0.5 font-serif text-[20px] leading-snug font-bold tracking-[0.02em] text-[#111912] drop-shadow-[0_1px_0_rgba(255,248,220,0.95)] sm:mt-2.5 sm:gap-1 sm:text-[1.75rem]">
+          {evento.anfitriones.nombres.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
         {evento.anfitriones.subtitulo && (
-          <p className="mt-0.5 font-serif text-base font-semibold italic text-rojo sm:text-lg">{evento.anfitriones.subtitulo}</p>
+          <p className="mt-1 font-serif text-[17px] font-bold italic text-rojo sm:text-[1.3rem]">
+            {evento.anfitriones.subtitulo}
+          </p>
         )}
         <div className="mt-5 space-y-3.5 font-serif text-[16.5px] leading-[1.62] text-tinta/90 sm:mt-7 sm:space-y-4 sm:text-[1.35rem]">
           {evento.textoInvitacion.map((p, i) => (

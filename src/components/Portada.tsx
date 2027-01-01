@@ -184,24 +184,23 @@ export function Portada({ evento, invitado }: { evento: Evento; invitado: Invita
           </div>
         )}
 
-        {/* Placa simétrica de Prestes - Pasantes 2027 */}
+        {/* Placa simétrica de Prestes - Pasantes 2027 (siempre en 3 filas) */}
         <Aparecer retraso={160} className="relative z-30 w-full max-w-xl shrink-0">
           <div className="panel-vidrio relative overflow-hidden rounded-2xl px-4 py-2.5 text-center shadow-[0_14px_36px_rgba(0,0,0,0.42)] sm:px-7 sm:py-3.5">
             <span
               aria-hidden
               className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-oro to-transparent"
             />
-            <p className="font-script text-[1.5rem] leading-none text-oro sm:text-3xl">{anfitriones.titulo}</p>
-            <ul className="mt-1 flex flex-col items-center gap-0.5 font-serif text-[16.5px] leading-snug font-bold text-white sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-3 sm:text-2xl">
-              {anfitriones.nombres.map((n, idx) => (
-                <li key={n} className="inline-flex items-center gap-3">
-                  {idx > 0 && <span aria-hidden className="hidden text-sm text-oro sm:inline">·</span>}
-                  <span>{n}</span>
-                </li>
+            <p className="font-script text-[1.55rem] leading-none text-oro drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)] sm:text-[2rem]">
+              {anfitriones.titulo}
+            </p>
+            <ul className="nombre-prestes mt-1.5 flex flex-col items-center gap-0.5 font-serif text-[18px] leading-snug font-bold tracking-[0.02em] sm:mt-2 sm:gap-1 sm:text-[1.7rem]">
+              {anfitriones.nombres.map((n) => (
+                <li key={n}>{n}</li>
               ))}
             </ul>
             {anfitriones.subtitulo && (
-              <p className="mt-0.5 font-serif text-sm font-semibold italic text-oro sm:text-lg">
+              <p className="mt-0.5 font-serif text-[15.5px] font-semibold italic text-oro drop-shadow-[0_0_10px_rgba(255,212,59,0.35)] sm:text-xl">
                 {anfitriones.subtitulo}
               </p>
             )}

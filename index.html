@@ -47,46 +47,20 @@
         background: linear-gradient(180deg, #064420 0%, #0d7537 50%, #064420 100%);
         box-sizing: border-box;
       }
-      #arranque-qr .sello {
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.24em;
-        text-transform: uppercase;
+      #arranque-qr .sello-estrella {
+        font-size: 22px;
         color: #ffd43b;
-        margin: 0;
-      }
-      #arranque-qr .titulo {
-        margin: 14px 0 8px;
-        font-family: Georgia, 'Times New Roman', serif;
-        font-size: 28px;
-        line-height: 1.15;
-        font-weight: 700;
-        color: #fff6c8;
-      }
-      #arranque-qr .lema {
-        margin: 0;
-        font-family: Georgia, 'Times New Roman', serif;
-        font-style: italic;
-        font-size: 16px;
-        color: rgba(255, 255, 255, 0.9);
-        max-width: 340px;
+        margin: 0 0 18px;
+        opacity: 0.9;
       }
       #arranque-qr .pulso {
-        margin-top: 24px;
         width: 34px;
         height: 34px;
         border-radius: 50%;
-        border: 2px solid rgba(255, 212, 59, 0.28);
+        border: 2px solid rgba(255, 212, 59, 0.25);
         border-top-color: #ffd43b;
         -webkit-animation: qr-girar 0.9s linear infinite;
         animation: qr-girar 0.9s linear infinite;
-      }
-      #arranque-qr .estado {
-        margin-top: 12px;
-        font-size: 12px;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: rgba(255, 246, 200, 0.8);
       }
       #rescate-qr {
         display: none;
@@ -142,14 +116,12 @@
   </head>
   <body>
     <div id="root">
-      <div id="arranque-qr" role="status" aria-live="polite">
-        <p class="sello">✦ %EVENTO_LOCALIDAD% ✦</p>
-        <h1 class="titulo">%EVENTO_TITULO%</h1>
-        <p class="lema">%EVENTO_LEMA%</p>
+      <div id="arranque-qr" role="status" aria-label="Cargando invitación">
+        <span class="sello-estrella" aria-hidden="true">✦</span>
         <div id="qr-spinner" class="pulso" aria-hidden="true"></div>
-        <p id="qr-estado" class="estado">Cargando invitación…</p>
 
         <div id="rescate-qr">
+          <p style="font-weight:700;color:#ffd43b;margin-bottom:6px">%EVENTO_TITULO%</p>
           <p>
             El visor integrado de tu lector QR o aplicación no pudo cargar la invitación interactiva.
             Ábrela en <strong>Chrome</strong> o <strong>Safari</strong> para verla completa y fluida.
@@ -162,6 +134,7 @@
 
         <noscript>
           <div style="margin-top:20px;padding:16px;border-radius:16px;background:rgba(4,38,18,0.92);border:1px solid rgba(255,212,59,0.5);max-width:340px">
+            <p style="margin:0 0 8px;font-weight:700;color:#ffd43b">%EVENTO_TITULO%</p>
             <p style="margin:0;font-size:13px;line-height:1.5">
               Tu lector QR bloqueó JavaScript. Toca el menú del lector (⋮) y elige
               <strong>«Abrir en Chrome»</strong> o <strong>«Abrir en el navegador»</strong>.

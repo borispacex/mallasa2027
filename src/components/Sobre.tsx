@@ -252,13 +252,13 @@ export function Sobre({
                   <p className="font-script text-[clamp(2rem,7.5vw,3.4rem)] text-oro drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
                     {evento.anfitriones.titulo}
                   </p>
-                  <div className="space-y-1 font-serif text-xl font-bold text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.85)] sm:text-3xl">
+                  <div className="nombre-prestes space-y-1 font-serif text-[22px] font-bold tracking-[0.02em] sm:text-4xl">
                     {evento.anfitriones.nombres.map((n) => (
                       <p key={n}>{n}</p>
                     ))}
                   </div>
                   {evento.anfitriones.subtitulo && (
-                    <p className="font-serif text-lg font-semibold italic text-oro drop-shadow sm:text-xl">
+                    <p className="font-serif text-lg font-semibold italic text-oro drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] sm:text-2xl">
                       {evento.anfitriones.subtitulo}
                     </p>
                   )}
